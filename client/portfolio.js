@@ -88,7 +88,7 @@ window.DS_PORTFOLIO = {
       label: { fr: "Préparé pour Amir · Mumbo Studio", en: "Prepared for Amir · Mumbo Studio" } },
     // 30/11/2026 : InMotion Social (Sydney, AU) — agence de production contenu réseaux sociaux, inbound.
     "inmotion-social": { by: "InMotion Social", lang: "en", prices: true,
-      label: { fr: "Préparé pour InMotion Social", en: "Prepared for InMotion Social" } },
+      label: { fr: "Préparé pour Muhib · InMotion Social", en: "Prepared for Muhib · InMotion Social" } },
   },
 
   // Upsell sous la grille de tous les portfolios (14/11/2026) : « Un épisode, cinq contenus » (épisode + 2 reels + miniature + trailer).
