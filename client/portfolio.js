@@ -86,6 +86,9 @@ window.DS_PORTFOLIO = {
     // `prices: true` = mode « prix directs » (comme ?prices=1) sur ce lien : témoignage, puis tarifs et pack épisode + 3 reels, avec « 1er montage offert ».
     "mumbo-studio": { by: "Mumbo Studio", lang: "fr", prices: true,
       label: { fr: "Préparé pour Amir · Mumbo Studio", en: "Prepared for Amir · Mumbo Studio" } },
+    // 30/11/2026 : InMotion Social (Sydney, AU) — agence de production contenu réseaux sociaux, inbound.
+    "inmotion-social": { by: "InMotion Social", lang: "en", prices: true,
+      label: { fr: "Préparé pour InMotion Social", en: "Prepared for InMotion Social" } },
   },
 
   // Upsell sous la grille de tous les portfolios (14/11/2026) : « Un épisode, cinq contenus » (épisode + 2 reels + miniature + trailer).
