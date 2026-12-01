@@ -2146,8 +2146,12 @@ function updDupWarn() { const el = $("#dupWarn"), s = studios.find((x) => x.id =
    manuelle → supabase/studio_create_v2.sql) et lien de l'espace affiché et copiable juste après la création.
    Pas de champ PIN : studios.access_pin n'est lu par aucune page ni fonction (vérifié le 01/12). */
 let ncOpen = false, ncDone = null;   // ncOpen : formulaire déplié (survit au redessin) ; ncDone : dernier client créé, pour son lien d'espace
-// Création NOMINATIVE (01/12) : le compte partagé « Équipe » (OPEN_ACCESS, ouvert à tout visiteur de l'URL nue, sans mot de passe) est admin en base — il verrait le bouton. Même règle que canGrille, et la base le refuse aussi (studio_create v2).
-const canNewClient = () => canTarifs() && !LINKED && !ADMIN_MODE && !!me && !(OPEN_ACCESS && String(me.email || "").toLowerCase() === String(OPEN_ACCESS.email).toLowerCase());
+/* Qui voit le bouton : les mêmes que l'onglet Tarifs (admin ou can_price), SAUF depuis un lien perso.
+   01/12, 2e essai : ne PAS exclure ADMIN_MODE (la vue admin ouverte par code, « Admin view · … » en haut
+   à droite) — c'est de là que Cyriaque travaille, et le premier jet lui cachait le bouton. Le verrou qui
+   compte est en base : studio_create v2 exige une session nominative admin ou can_price et refuse le
+   compte partagé « Équipe ». La page propose, la base tranche. */
+const canNewClient = () => canTarifs() && !LINKED;
 const spaceUrlFor = (slug, key) => `${location.origin}${location.pathname.replace(/team\/dashboard\.html$/, "")}client/espace.html?client=${encodeURIComponent(slug)}&k=${encodeURIComponent(key)}`;
 function newClientPanel() {
   if (!canNewClient()) return "";
