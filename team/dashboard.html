@@ -669,7 +669,9 @@ const T = {
     keys: { podcast_standard: "Épisode podcast · Standard", podcast_premium: "Épisode podcast · Premium", single_cam_4k: "Single cam 4K edit", multicam_4k: "Multicam 4K edit", bundle_standard: "Bundle Standard", bundle_premium: "Bundle Premium", reel_standard: "Reel standard", reel_premium: "Reel premium", facecam_simple: "Face cam Simple", facecam_dynamique: "Face cam Dynamique", facecam_signature: "Face cam Signature", vsl_standard: "VSL · Standard", vsl_premium: "VSL · Premium", intro: "Intro", miniature: "Miniature", trailer: "Trailer", cta: "CTA réseaux sociaux", extra_30min: "Supplément 30 min" },
     grp: { episodes: "Épisodes", bundles: "Bundles", reels: "Reels", facecam: "Face cam", vsl: "VSL", extras: "Extras", episode: "Épisodes", bundle: "Bundles", reel: "Reels", revision: "Révisions", pack_client: "Packs client", extra: "Extras", legacy: "Anciennes clés" }, bundleHelp: "Épisode + 3 reels du niveau inclus ; reels en plus au prix normal",
     dupWarn: "Ce client a des packs. Les prix d'épisode et de bundle ci-dessous font doublon et seront masqués dans son espace.",
-    newClient: { btn: "+ Nouveau client", title: "Nouveau client", name: "Nom du studio", slug: "Adresse courte (vide = déduite du nom)", lang: "Langue de l'espace", currency: "Devise", email: "E-mail de facturation", contact: "Contact", go: "Créer avec la grille standard", cancel: "Annuler", hint: "La grille standard (prix le plus courant par offre dans cette devise) est posée d'office : ajuste ensuite case par case. Le code d'accès est généré.", ok: (n, r) => `✓ ${n} créé · ${r} prix posés`, nameReq: "Le nom est obligatoire." },
+    newClient: { btn: "+ Nouveau client", title: "Nouveau client", name: "Nom du studio", slug: "Adresse courte (vide = déduite du nom)", lang: "Langue de l'espace", currency: "Devise", email: "E-mail de facturation", contact: "Contact", go: "Créer avec la grille standard", cancel: "Annuler", hint: "La grille standard (prix le plus courant par offre dans cette devise) est posée d'office : ajuste ensuite case par case. Le code d'accès est généré.", ok: (n, r) => `✓ ${n} créé · ${r} prix posés`, nameReq: "Le nom est obligatoire.",
+      more: "Détails (facultatif)", city: "Ville", country: "Pays (2 lettres)", period: "Facturation", periodW: "À la semaine", periodM: "Manuelle (aucun prélèvement)", moreHint: "Le reste de la fiche (raison sociale, adresse, TVA, style maison) se remplit au-dessus, une fois le client choisi dans la liste.",
+      linkT: "Lien de l'espace client", copy: "Copier le lien", copied: "✓ Lien copié", openSpace: "Ouvrir l'espace ↗", after: "Donne ce lien au client : il lui suffit pour déposer ses rushes. On le retrouve avec le bouton « Espace client ↗ » en haut." },
     tarifsHint: "Prix unitaires par client, dans sa devise. Vide = pas encore fixé : la commande validée attend un prix avant d'être facturée.", clientSel: "Client", saved: "enregistré", recalcAll: "Recalculer les commandes validées", space: "Espace client", billing: "Facturation", billingName: "Raison sociale", billingAddress: "Adresse (une ligne par ligne)", billingEmail: "E-mail de facturation", attention: "À l'attention de", currency: "Devise", tvaL: "TVA",
     factHint: "Une facture par client et par semaine, générée le dimanche à 23 h 50 (Bali). Relance automatique 2 jours après l'envoi.", cols: ["N°", "Client", "Semaine", "Total", "Statut", "Envoyée", ""], markPaid: "Marquer payée", paid: "Payée", issued: "Émise", cancel: "Annuler", extrasTitle: "Lignes manuelles (facturées avec la prochaine facture)", label: "Libellé", qty: "Qté", unit: "Prix unitaire", offered: "Offert", add: "Ajouter", pending: "En attente de facturation", none: "Aucune", del: "Supprimer",
     rdv: { settingsTitle: "Disponibilités", hint: "Créneaux proposés sur le site (boutons « Réserver un appel »), en heure de Paris. Deux plages max par jour ; jour vide = fermé. Le prospect voit les horaires dans son propre fuseau.",
@@ -749,7 +751,9 @@ const T = {
     keys: { podcast_standard: "Podcast episode · Standard", podcast_premium: "Podcast episode · Premium", single_cam_4k: "Single-cam 4K edit", multicam_4k: "Multicam 4K edit", bundle_standard: "Standard Bundle", bundle_premium: "Premium Bundle", reel_standard: "Standard reel", reel_premium: "Premium reel", facecam_simple: "Face cam Simple", facecam_dynamique: "Face cam Dynamic", facecam_signature: "Face cam Signature", vsl_standard: "VSL · Standard", vsl_premium: "VSL · Premium", intro: "Intro", miniature: "Thumbnail", trailer: "Trailer", cta: "Social CTA", extra_30min: "Extra 30 min" },
     grp: { episodes: "Episodes", bundles: "Bundles", reels: "Reels", facecam: "Face cam", vsl: "VSL", extras: "Extras", episode: "Episodes", bundle: "Bundles", reel: "Reels", revision: "Revisions", pack_client: "Client packs", extra: "Extras", legacy: "Legacy keys" }, bundleHelp: "Episode + 3 reels of the tier included; extra reels at the normal price",
     dupWarn: "This client has packs. The episode and bundle prices below overlap and are hidden in their space.",
-    newClient: { btn: "+ New client", title: "New client", name: "Studio name", slug: "Short address (empty = derived from the name)", lang: "Space language", currency: "Currency", email: "Billing email", contact: "Contact", go: "Create with the standard grid", cancel: "Cancel", hint: "The standard grid (most common price per offer in this currency) is applied right away: adjust cell by cell afterwards. The access code is generated.", ok: (n, r) => `✓ ${n} created · ${r} prices set`, nameReq: "The name is required." },
+    newClient: { btn: "+ New client", title: "New client", name: "Studio name", slug: "Short address (empty = derived from the name)", lang: "Space language", currency: "Currency", email: "Billing email", contact: "Contact", go: "Create with the standard grid", cancel: "Cancel", hint: "The standard grid (most common price per offer in this currency) is applied right away: adjust cell by cell afterwards. The access code is generated.", ok: (n, r) => `✓ ${n} created · ${r} prices set`, nameReq: "The name is required.",
+      more: "Details (optional)", city: "City", country: "Country (2 letters)", period: "Billing", periodW: "Weekly", periodM: "Manual (no charge)", moreHint: "The rest of the record (legal name, address, VAT, house style) is filled in above, once the client is picked from the list.",
+      linkT: "Client space link", copy: "Copy link", copied: "✓ Link copied", openSpace: "Open the space ↗", after: "Give this link to the client: that is all they need to upload their footage. You can find it again with the « Client space ↗ » button at the top." },
     tarifsHint: "Unit prices per client, in their currency. Empty = not set yet: the approved order waits for a price before being invoiced.", clientSel: "Client", saved: "saved", recalcAll: "Recalculate approved orders", space: "Client space", billing: "Billing", billingName: "Legal name", billingAddress: "Address (one line per line)", billingEmail: "Billing email", attention: "Attention", currency: "Currency", tvaL: "VAT",
     factHint: "One invoice per client per week, generated Sunday 11:50 pm (Bali). Automatic reminder 2 days after sending.", cols: ["No.", "Client", "Week", "Total", "Status", "Sent", ""], markPaid: "Mark paid", paid: "Paid", issued: "Issued", cancel: "Cancel", extrasTitle: "Manual lines (billed with the next invoice)", label: "Label", qty: "Qty", unit: "Unit price", offered: "Complimentary", add: "Add", pending: "Waiting for invoicing", none: "None", del: "Delete",
     rdv: { settingsTitle: "Availability", hint: "Slots offered on the website (“Book a call” buttons), Paris time. Up to two ranges per day; empty day = closed. Prospects see the times in their own time zone.",
@@ -1090,9 +1094,10 @@ function renderStats() {
 }
 function renderToolbar() {
   const f = t("filters");
-  $("#toolbar").innerHTML = Object.keys(f).filter((k) => (k !== "na" || isDispatch()) && (k !== "asm" || isAdmin())).map((k) => `<button type="button" class="chip${k === "na" ? " na" : ""}${k === "asm" ? " asm" : ""} ${filter === k ? "on" : ""}" data-f="${k}">${f[k]}${k === "ready" ? ` <span class="n" id="readyN">0</span>` : ""}${k === "na" ? ` <span class="n" id="naN">0</span>` : ""}${k === "asm" ? ` <span class="n" id="asmN">0</span>` : ""}</button>`).join("") + (isAdmin() ? `<button type="button" class="chip newo" id="newOrder">${t("newOrder").btn}</button>` : "") + `<input class="in search" id="search" placeholder="${t("search")}" value="${esc(q)}"/>`;
+  $("#toolbar").innerHTML = Object.keys(f).filter((k) => (k !== "na" || isDispatch()) && (k !== "asm" || isAdmin())).map((k) => `<button type="button" class="chip${k === "na" ? " na" : ""}${k === "asm" ? " asm" : ""} ${filter === k ? "on" : ""}" data-f="${k}">${f[k]}${k === "ready" ? ` <span class="n" id="readyN">0</span>` : ""}${k === "na" ? ` <span class="n" id="naN">0</span>` : ""}${k === "asm" ? ` <span class="n" id="asmN">0</span>` : ""}</button>`).join("") + (isAdmin() ? `<button type="button" class="chip newo" id="newOrder">${t("newOrder").btn}</button>` : "") + (canNewClient() ? `<button type="button" class="chip newo" id="newClientGo">${t("newClient").btn}</button>` : "") + `<input class="in search" id="search" placeholder="${t("search")}" value="${esc(q)}"/>`;   // 01/12 : raccourci « + Nouveau client » (admin ou can_price) → onglet Tarifs, formulaire déjà ouvert
   $("#toolbar").querySelectorAll("[data-f]").forEach((b) => b.addEventListener("click", () => { filter = b.dataset.f; renderToolbar(); renderBoard(); }));
   const no = $("#newOrder"); if (no) no.addEventListener("click", openOrders);
+  const nc = $("#newClientGo"); if (nc) nc.addEventListener("click", () => { ncOpen = true; ncDone = null; tab = "tarifs"; const u = new URL(location.href); u.searchParams.set("tab", tab); history.replaceState(null, "", u); renderTabs(); const i = $("#ncName"); if (i) i.focus(); });
   $("#search").addEventListener("input", (e) => { q = e.target.value.toLowerCase(); renderBoard(); });
   paintReady();
 }
@@ -2134,29 +2139,59 @@ function dupOverlap(studioId) {
   return has(["pack_client"]) && has(["episode", "bundle"]);
 }
 function updDupWarn() { const el = $("#dupWarn"), s = studios.find((x) => x.id === tarifStudio); if (el) el.hidden = !(s && dupOverlap(s.id)); }
-// Nouveau client (20/10, QCM q3) : formulaire court → RPC studio_create (admin ou can_price) qui pose la grille standard et génère le code d'accès.
+/* Nouveau client (20/10, QCM q3 ; complété le 01/12 par QCM) : formulaire court → RPC studio_create
+   (admin ou can_price : Cyriaque, Sajid, Rania) qui pose la grille standard et génère le code d'accès.
+   01/12 : panneau remonté EN HAUT de l'onglet Tarifs, puce « + Nouveau client » ajoutée dans la barre de
+   la production (renderToolbar), bloc « Détails » dépliable (ville, pays, facturation à la semaine ou
+   manuelle → supabase/studio_create_v2.sql) et lien de l'espace affiché et copiable juste après la création.
+   Pas de champ PIN : studios.access_pin n'est lu par aucune page ni fonction (vérifié le 01/12). */
+let ncOpen = false, ncDone = null;   // ncOpen : formulaire déplié (survit au redessin) ; ncDone : dernier client créé, pour son lien d'espace
+// Création NOMINATIVE (01/12) : le compte partagé « Équipe » (OPEN_ACCESS, ouvert à tout visiteur de l'URL nue, sans mot de passe) est admin en base — il verrait le bouton. Même règle que canGrille, et la base le refuse aussi (studio_create v2).
+const canNewClient = () => canTarifs() && !LINKED && !ADMIN_MODE && !!me && !(OPEN_ACCESS && String(me.email || "").toLowerCase() === String(OPEN_ACCESS.email).toLowerCase());
+const spaceUrlFor = (slug, key) => `${location.origin}${location.pathname.replace(/team\/dashboard\.html$/, "")}client/espace.html?client=${encodeURIComponent(slug)}&k=${encodeURIComponent(key)}`;
 function newClientPanel() {
+  if (!canNewClient()) return "";
   const N = t("newClient");
-  return `<div class="panel" id="ncPanel"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h3 style="margin:0">${esc(N.title)}</h3><button type="button" class="btn ghost" id="ncToggle" aria-expanded="false">${esc(N.btn)}</button><span id="ncMsg" style="font-size:12px;color:var(--ok)" role="status"></span></div>
-    <form id="ncForm" hidden style="margin-top:12px"><p style="font-size:12px;color:var(--taupe);margin:0 0 10px">${esc(N.hint)}</p><div class="grid">
+  const done = ncDone ? `<div class="panel" style="margin:12px 0 0;background:var(--card2,transparent)"><b style="display:block;font-size:12px;color:var(--taupe);margin-bottom:6px">${esc(N.linkT)} · ${esc(ncDone.name)}</b>
+      <input class="in mono" id="ncLink" readonly value="${esc(ncDone.url)}" style="font-size:12px"/>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button type="button" class="btn ghost" id="ncCopy">${esc(N.copy)}</button><a class="btn ghost" href="${esc(ncDone.url)}" target="_blank" rel="noopener">${esc(N.openSpace)}</a><span id="ncCopyMsg" style="font-size:12px;color:var(--ok)" role="status"></span></div>
+      <p style="font-size:12px;color:var(--taupe);margin:8px 0 0">${esc(N.after)}</p></div>` : "";
+  return `<div class="panel" id="ncPanel"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h3 style="margin:0">${esc(N.title)}</h3><button type="button" class="btn ghost" id="ncToggle" aria-expanded="${ncOpen ? "true" : "false"}">${esc(N.btn)}</button><span id="ncMsg" style="font-size:12px;color:var(--ok)" role="status"></span></div>
+    <form id="ncForm" ${ncOpen ? "" : "hidden"} style="margin-top:12px"><p style="font-size:12px;color:var(--taupe);margin:0 0 10px">${esc(N.hint)}</p><div class="grid">
       <label>${esc(N.name)}<input class="in" id="ncName" required maxlength="80"/></label>
       <label>${esc(N.slug)}<input class="in" id="ncSlug" maxlength="60" pattern="[a-z0-9-]*"/></label>
       <label>${esc(N.lang)}<select class="in" id="ncLang"><option value="fr">FR</option><option value="en">EN</option></select></label>
       <label>${esc(N.currency)}<select class="in" id="ncCur"><option>EUR</option><option>USD</option></select></label>
       <label>${esc(N.email)}<input class="in" id="ncEmail" type="email" maxlength="120"/></label>
       <label>${esc(N.contact)}<input class="in" id="ncContact" maxlength="80"/></label>
-    </div><div style="display:flex;gap:8px;margin-top:10px"><button type="submit" class="btn" id="ncGo">${esc(N.go)}</button><button type="button" class="btn ghost" id="ncCancel">${esc(N.cancel)}</button></div></form></div>`;
+    </div>
+    <details id="ncMore" style="margin-top:12px"><summary style="cursor:pointer;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--taupe)">${esc(N.more)}</summary>
+      <p style="font-size:12px;color:var(--taupe);margin:8px 0 10px">${esc(N.moreHint)}</p><div class="grid">
+      <label>${esc(N.city)}<input class="in" id="ncCity" maxlength="60"/></label>
+      <label>${esc(N.country)}<input class="in" id="ncCountry" maxlength="2" pattern="[A-Za-z]{2}" placeholder="FR" style="text-transform:uppercase"/></label>
+      <label>${esc(N.period)}<select class="in" id="ncPeriod"><option value="weekly">${esc(N.periodW)}</option><option value="manual">${esc(N.periodM)}</option></select></label>
+      </div></details>
+    <div style="display:flex;gap:8px;margin-top:10px"><button type="submit" class="btn" id="ncGo">${esc(N.go)}</button><button type="button" class="btn ghost" id="ncCancel">${esc(N.cancel)}</button></div></form>${done}</div>`;
 }
 function wireNewClient() {
   const N = t("newClient"), f = $("#ncForm"); if (!f) return;
-  $("#ncToggle").addEventListener("click", () => { f.hidden = !f.hidden; $("#ncToggle").setAttribute("aria-expanded", String(!f.hidden)); if (!f.hidden) $("#ncName").focus(); });
-  $("#ncCancel").addEventListener("click", () => { f.hidden = true; $("#ncToggle").setAttribute("aria-expanded", "false"); });
+  $("#ncToggle").addEventListener("click", () => { ncOpen = f.hidden; f.hidden = !ncOpen; $("#ncToggle").setAttribute("aria-expanded", String(ncOpen)); if (ncOpen) $("#ncName").focus(); });
+  $("#ncCancel").addEventListener("click", () => { ncOpen = false; f.hidden = true; $("#ncToggle").setAttribute("aria-expanded", "false"); });
+  const cp = $("#ncCopy");
+  if (cp) cp.addEventListener("click", async () => {
+    const i = $("#ncLink"); if (!i) return;
+    try { await navigator.clipboard.writeText(i.value); } catch { i.select(); document.execCommand("copy"); }   // repli : clipboard refusé hors HTTPS ou sans geste reconnu
+    const m = $("#ncCopyMsg"); if (m) { m.textContent = N.copied; setTimeout(() => { m.textContent = ""; }, 2000); }
+  });
   f.addEventListener("submit", async (ev) => {
     ev.preventDefault(); const name = $("#ncName").value.trim(); if (!name) { $("#ncMsg").textContent = N.nameReq; return; }
     $("#ncGo").disabled = true; $("#ncMsg").textContent = "…";
-    const { data, error } = await sb.rpc("studio_create", { p_name: name, p_slug: $("#ncSlug").value.trim() || null, p_lang: $("#ncLang").value, p_currency: $("#ncCur").value, p_billing_email: $("#ncEmail").value.trim() || null, p_contact_name: $("#ncContact").value.trim() || null });
+    const { data, error } = await sb.rpc("studio_create", { p_name: name, p_slug: $("#ncSlug").value.trim() || null, p_lang: $("#ncLang").value, p_currency: $("#ncCur").value, p_billing_email: $("#ncEmail").value.trim() || null, p_contact_name: $("#ncContact").value.trim() || null,
+      p_city: ($("#ncCity") || {}).value ? $("#ncCity").value.trim() || null : null, p_country: ($("#ncCountry") || {}).value ? $("#ncCountry").value.trim().toUpperCase() : null, p_invoice_period: ($("#ncPeriod") || {}).value || "weekly" });
     $("#ncGo").disabled = false;
     if (error) { $("#ncMsg").textContent = error.message; return; }
+    ncOpen = false;
+    ncDone = data && data.slug && data.access_token ? { name: data.name, url: spaceUrlFor(data.slug, data.access_token) } : null;   // le code d'accès ne revient QUE de studio_create : il n'est plus lisible dans studios ensuite (droits de colonne, 21/10)
     await loadAdmin(); tarifStudio = data && data.id ? data.id : tarifStudio; renderTarifs();
     const m = $("#ncMsg"); if (m) m.textContent = N.ok(data.name, grids.filter((g) => g.studio_id === data.id && g.unit_price != null).length);   // compte réel des prix posés (la base pose aussi une grille par défaut à la création)
   });
@@ -2166,7 +2201,7 @@ function renderTarifs() {
   const s = studios.find((x) => x.id === tarifStudio); if (!s) { $("#admin").innerHTML = newClientPanel() + agentPanel(); wireNewClient(); wireAgentPanel(); return; }
   const g = Object.fromEntries(grids.filter((x) => x.studio_id === s.id).map((x) => [x.item_key, x.unit_price]));
   const spaceUrl = "#";   // 21/10 : le code client est demandé à la base après le rendu (fillSpaceLink), il n'est plus dans la ligne studios
-  $("#admin").innerHTML = `<div class="panel">
+  $("#admin").innerHTML = newClientPanel() + `<div class="panel">
       <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><label style="font-size:12px;color:var(--taupe)">${t("clientSel")}</label><select class="in" id="tarifStudio" style="width:auto">${studios.map((x) => `<option value="${x.id}" ${x.id === s.id ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</select>
         <span class="badge">${s.currency} · ${s.lang}</span><a class="btn ghost" id="spaceLink" href="${spaceUrl}" target="_blank" rel="noopener">${t("space")} ↗</a><button type="button" class="btn ghost" id="recalcAll">${t("recalcAll")}</button><span id="tarifMsg" style="font-size:12px;color:var(--ok)"></span></div>
       <p style="font-size:12px;color:var(--taupe);margin:10px 0 12px">${t("tarifsHint")}</p>
@@ -2182,10 +2217,10 @@ function renderTarifs() {
       <label style="grid-column:1/-1">${t("billingAddress")}<textarea class="in" rows="3" data-studio="billing_address">${esc(s.billing_address || "")}</textarea></label>
     </div></div>
     <div class="panel"><h3>${t("houseStyle")}</h3><p style="font-size:12px;color:var(--taupe);margin:0 0 10px">${esc(t("houseStyleHint"))}</p>
-      <label style="display:block">${esc(t("houseStyleL"))}<textarea class="in" rows="5" data-studio="house_style" style="margin-top:6px">${esc(s.house_style || "")}</textarea></label></div>` + newClientPanel() + agentPanel();
+      <label style="display:block">${esc(t("houseStyleL"))}<textarea class="in" rows="5" data-studio="house_style" style="margin-top:6px">${esc(s.house_style || "")}</textarea></label></div>` + agentPanel();   // 01/12 : newClientPanel() est passé EN HAUT (voir plus haut), il n'est plus répété ici
   wireNewClient(); wireAgentPanel(); updDupWarn();
   studioCode(s.id).then((k) => { const a = $("#spaceLink"); if (a && k) a.href = `${location.origin}${location.pathname.replace(/team\/dashboard\.html$/, "")}client/espace.html?client=${encodeURIComponent(s.slug)}&k=${encodeURIComponent(k)}`; else if (a) a.hidden = true; });
-  $("#tarifStudio").addEventListener("change", (e) => { tarifStudio = e.target.value; renderTarifs(); });
+  $("#tarifStudio").addEventListener("change", (e) => { tarifStudio = e.target.value; ncDone = null; renderTarifs(); });   // on change de client : le lien du dernier client créé n'a plus rien à faire là
   $("#admin").querySelectorAll("[data-key]").forEach((i) => i.addEventListener("change", async () => {
     const v = i.value === "" ? null : Number(i.value);
     const { error } = await sb.from("price_grids").upsert({ studio_id: s.id, item_key: i.dataset.key, unit_price: v }, { onConflict: "studio_id,item_key" });
