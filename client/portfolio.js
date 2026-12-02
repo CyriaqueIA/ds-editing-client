@@ -76,7 +76,8 @@ window.DS_PORTFOLIO = {
         en: { g3Title: "Your week of editing is on us.", g3Text: "We'll call you at {phone} to start your week of editing.", free: "Week of editing on us" },
       } },
     // 16/11/2026 : Cem (Le Podcast Studio, Bruxelles), relance par e-mail. Il ne veut plus d'appels : g3Text sans « on vous appelle ».
-    "le-podcast-studio": { by: "Le Podcast Studio", lang: "fr",
+    // 02/12/2026 : il demande les tarifs sur WhatsApp (1h, 3 caméras, 2 micros) → `prices: true`, prix visibles tout de suite, sans formulaire.
+    "le-podcast-studio": { by: "Le Podcast Studio", lang: "fr", prices: true,
       label: { fr: "Préparé pour Cem · Le Podcast Studio", en: "Prepared for Cem · Le Podcast Studio" },
       gift: {
         fr: { g3Title: "Votre semaine de montage est offerte.", g3Text: "Sans engagement. On vous écrit pour lancer votre semaine de montage.", free: "Semaine de montage offerte" },
