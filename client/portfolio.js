@@ -99,6 +99,10 @@ window.DS_PORTFOLIO = {
     // 30/11/2026 : InMotion Social (Sydney, AU) — agence de production contenu réseaux sociaux, inbound.
     "inmotion-social": { by: "InMotion Social", lang: "en", prices: true,
       label: { fr: "Préparé pour Muhib · InMotion Social", en: "Prepared for Muhib · InMotion Social" } },
+    // 03/12/2026 : Clara (WTF Media Studios, New York + Los Angeles), relance d'Arvada après la visio du 25/11 avec Sajid.
+    // Demande de Cyriaque le 03/12 : pas de prénom dans l'étiquette, et aucun prix (mode recommandé classique : cadeau contre téléphone + e-mail).
+    "wtf-media-studios": { by: "WTF Media Studios", lang: "en",
+      label: { fr: "Préparé pour WTF Media Studios", en: "Prepared for WTF Media Studios" } },
   },
 
   // Upsell sous la grille de tous les portfolios (14/11/2026) : « Un épisode, cinq contenus » (épisode + 2 reels + miniature + trailer).
