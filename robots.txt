@@ -1,0 +1,21 @@
+# ds-editing.com
+
+User-agent: *
+Allow: /
+
+# Espaces privés : jamais dans Google
+Disallow: /crm/
+Disallow: /prod/
+Disallow: /prod-admin/
+Disallow: /client/
+Disallow: /espaces/
+Disallow: /rh/
+Disallow: /team/
+Disallow: /entretien/
+Disallow: /test/
+Disallow: /tv/
+Disallow: /supabase/
+Disallow: /suivi.html
+Disallow: /lp/
+
+Sitemap: https://ds-editing.com/sitemap.xml
