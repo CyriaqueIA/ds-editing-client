@@ -18,4 +18,8 @@ Disallow: /supabase/
 Disallow: /suivi.html
 Disallow: /lp/
 
+# Scripts publics chargés par les pages du site : Google doit pouvoir les lire
+Allow: /client/portfolio.js
+Allow: /client/previews.js
+
 Sitemap: https://ds-editing.com/sitemap.xml
