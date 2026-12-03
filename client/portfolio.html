@@ -147,6 +147,11 @@
     .gift .vid{position:relative;width:min(100%,calc(48vh * 9 / 16));aspect-ratio:9/16;margin:0 auto 16px;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#000}
     .gift .vid iframe,.gift .vid video{position:absolute;inset:0;width:100%;height:100%;border:0}
     .gift .vid video{object-fit:cover;background:#000}
+    .gift .tsel{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:-4px 0 16px}
+    .gift .tsel button{height:32px;padding:0 13px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:var(--taupe);font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;transition:border-color .2s,background .2s,color .2s}
+    .gift .tsel button:hover{border-color:rgba(220,230,240,.35);color:var(--cream)}
+    .gift .tsel button[aria-pressed="true"]{background:var(--cream);border-color:var(--cream);color:#0B0D10}
+    .gift .tsel button:focus-visible{outline:2px solid rgba(220,227,234,.6);outline-offset:2px}
     .gift .btn{height:44px;padding:0 24px;font-size:15px;width:100%}
     .gift .skip{display:inline-block;margin-top:12px;background:none;border:none;color:var(--taupe);font:inherit;font-size:13px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
     .gift .skip:hover{color:var(--cream)}
@@ -278,7 +283,7 @@
 <div class="gift" id="gift" role="dialog" aria-modal="true" aria-labelledby="giftTitle"><div class="box" id="giftBox"></div></div>
 <div class="sp" id="sp" role="dialog" aria-modal="true" aria-labelledby="spTitle"><div class="box"><div class="sp-head" id="spHead"></div><div id="spGrid"></div></div></div>
 
-<script src="portfolio.js?v=19"></script>
+<script src="portfolio.js?v=20"></script>
 <script src="previews.js?v=13"></script>
 <script src="prospects.js?v=1"></script>
 <script>
@@ -309,7 +314,7 @@
     fr: { sub: "Exemples de production", private: "Lien privé", contact: "Prendre contact", types: "Type de contenu", soon: "Bientôt", quote: "Sur devis", unique: "Formule unique", uniqueDesc: "Une seule formule pour ce format.", perVideo: "par vidéo livrée, hors taxes", perVideoDirect: "par vidéo livrée", bundle: "Pack épisode + 3 reels :", noneTier: "Aucun exemple dans cette formule", noneTierSub: "Le tarif reste affiché : {p} par vidéo livrée.", count1: "{n} exemple en {f}", countN: "{n} exemples en {f}", footPrice: "prix hors taxes, par vidéo livrée", soonPrice: "Tarif prévu pour ce format : {p}.", gate: "Cet espace est réservé aux studios avec qui nous échangeons. Demandez votre lien à contact@ds-editing.com.",
       soonKicker: "Bientôt dans le portfolio", soonTitle: "On le fait déjà.", soonText: "Nos exemples {type} arrivent. Pas besoin d'attendre : envoyez-nous un projet, le premier montage est offert.", soonBtn: "Premier montage offert",
       soonSubject: "Premier montage offert — {type}", soonBody: "Bonjour Cyriaque,\n\nJe souhaite tester DS Editing sur un projet {type}.\n\n",
-      g1Kicker: "Témoignage client", g1Title: "{studio} nous confie ses montages.", g1Text: "Une minute, en vidéo, sur notre façon de travailler.", g1Btn: "Voir les tarifs", skip: "Passer",
+      g1Kicker: "Témoignage client", g1Title: "{studio} nous confie ses montages.", g1Text: "Une minute, en vidéo, sur notre façon de travailler.", g1KickerN: "Témoignages clients", g1TextN: "{n} studios, en vidéo, sur notre façon de travailler.", g1Btn: "Voir les tarifs", skip: "Passer",
       g2Kicker: "Avant les tarifs", g2Title: "On a un cadeau pour vous.", g2Text: "Laissez votre numéro et le nom de votre podcast pour le découvrir.", phone: "Votre numéro", phonePh: "06 12 34 56 78", podcast: "Nom de votre podcast", podcastPh: "Mon podcast", g2Btn: "Découvrir mon cadeau", sending: "Envoi…", g2Note: "On ne vous appelle que pour votre cadeau.", errPhone: "Ce numéro ne semble pas valide.", errPodcast: "Indiquez le nom de votre podcast.",
       g3Kicker: "Votre cadeau", g3Title: "Votre premier montage est offert.", g3Text: "On vous appelle au {phone} pour lancer le premier épisode de {podcast}. Voici nos tarifs : le premier, c'est nous qui l'offrons.", g3Btn: "Voir les tarifs", free: "1er montage offert",
       trust: "Ils nous confient leurs montages · cliquez pour voir", spKicker: "Nos projets pour", projects1: "1 projet", projectsN: "{n} projets",
@@ -318,7 +323,7 @@
     en: { sub: "Production examples", private: "Private link", contact: "Get in touch", types: "Content type", soon: "Coming soon", quote: "Custom quote", unique: "Single package", uniqueDesc: "One package for this format.", perVideo: "per delivered video, excl. VAT", perVideoDirect: "per delivered video", bundle: "Episode + 3 reels bundle:", noneTier: "No example in this package yet", noneTierSub: "The price still applies: {p} per delivered video.", count1: "{n} example in {f}", countN: "{n} examples in {f}", footPrice: "prices excl. VAT, per delivered video", soonPrice: "Planned price for this format: {p}.", gate: "This space is reserved for studios we're talking with. Ask for your link at contact@ds-editing.com.",
       soonKicker: "Coming soon to the portfolio", soonTitle: "We already do it.", soonText: "Our {type} examples are on their way. No need to wait: send us a project, the first edit is on us.", soonBtn: "First edit on us",
       soonSubject: "First edit on us — {type}", soonBody: "Hi Cyriaque,\n\nI'd like to try DS Editing on a {type} project.\n\n",
-      g1Kicker: "Client testimonial", g1Title: "{studio} trusts us with their edits.", g1Text: "One minute, on video, about how we work.", g1Btn: "See pricing", skip: "Skip",
+      g1Kicker: "Client testimonial", g1Title: "{studio} trusts us with their edits.", g1Text: "One minute, on video, about how we work.", g1KickerN: "Client testimonials", g1TextN: "{n} studios, on video, about how we work.", g1Btn: "See pricing", skip: "Skip",
       g2Kicker: "Before pricing", g2Title: "We have a gift for you.", g2Text: "Leave your number and your podcast's name to unlock it.", phone: "Your phone number", phonePh: "+1 305 555 0123", podcast: "Your podcast's name", podcastPh: "My podcast", g2Btn: "Unlock my gift", sending: "Sending…", g2Note: "We'll only call you about your gift.", errPhone: "That number doesn't look valid.", errPodcast: "Please enter your podcast's name.",
       g3Kicker: "Your gift", g3Title: "Your first edit is on us.", g3Text: "We'll call you at {phone} to kick off the first episode of {podcast}. Here's our pricing: the first one is on us.", g3Btn: "See pricing", free: "1st edit on us",
       trust: "They trust us with their edits · click to see", spKicker: "Our work for", projects1: "1 project", projectsN: "{n} projects",
@@ -389,15 +394,33 @@
   const phoneOk = (s) => { const d = s.replace(/\D/g, ""); return /^\+?[\d\s().-]+$/.test(s.trim()) && d.length >= 8 && d.length <= 15; };
   const emailOk = (s) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(s) && s.length <= 200; // même règle que la RPC site_lead_add
   // Vidéo du témoignage dans la langue de la page, sinon la version FR (gift.src / gift.poster = chaîne ou { fr, en })
-  const giftSrc = (k) => { const v = G && G[k]; return !v ? "" : typeof v === "string" ? v : v[lang] || v.fr || ""; };
+  const giftSrc = (k, g) => { const v = (g || G) && (g || G)[k]; return !v ? "" : typeof v === "string" ? v : v[lang] || v.fr || ""; };
+  // Plusieurs témoignages (gift.more, 03/12/2026) : le premier reste celui de `gift`, les autres se choisissent sous la vidéo.
+  // Page anglaise : on ne propose que ceux qui ont une version `en` ; s'il n'y en a aucun, le premier reste (version FR).
+  const giftList = () => { if (!G) return []; const all = [G, ...(G.more || [])];
+    const ok = all.filter((g) => lang === "fr" || typeof g.src === "string" || !!(g.src && g.src[lang])); return ok.length ? ok : [G]; };
+  let giftIdx = 0;
   function giftOpen(step, data) {
     const t = T[lang], box = $("#giftBox"); data = data || {};
-    const fill = (s) => s.replace("{studio}", esc(G.studio)).replace("{phone}", esc(data.phone || "")).replace("{podcast}", esc(data.podcast || ""));
+    const list = giftList(); if (giftIdx >= list.length) giftIdx = 0;
+    const cur = list[giftIdx] || G, many = list.length > 1;
+    const fill = (s, g) => s.replace("{studio}", esc((g || cur).studio)).replace("{phone}", esc(data.phone || "")).replace("{podcast}", esc(data.podcast || ""));
     if (step === 1) box.innerHTML = `<button class="x" type="button" data-close aria-label="×">×</button>
-      <div class="mono">${t.g1Kicker}</div><h2 class="display" id="giftTitle">${fill(t.g1Title)}</h2><p>${t.g1Text}</p>
-      <div class="vid">${giftSrc("src") ? `<video src="${esc(giftSrc("src"))}" poster="${esc(giftSrc("poster"))}" controls playsinline preload="metadata" title="${esc(G.studio)}"></video>`
-        : `<iframe src="${esc(G.video)}" allow="autoplay; fullscreen" allowfullscreen title="${esc(G.studio)}"></iframe>`}</div>
+      <div class="mono">${many ? t.g1KickerN : t.g1Kicker}</div><h2 class="display" id="giftTitle">${fill(t.g1Title)}</h2><p>${many ? t.g1TextN.replace("{n}", list.length) : t.g1Text}</p>
+      <div class="vid">${giftSrc("src", cur) ? `<video src="${esc(giftSrc("src", cur))}" poster="${esc(giftSrc("poster", cur))}" controls playsinline preload="metadata" title="${esc(cur.studio)}"></video>`
+        : `<iframe src="${esc(cur.video)}" allow="autoplay; fullscreen" allowfullscreen title="${esc(cur.studio)}"></iframe>`}</div>
+      ${many ? `<div class="tsel">${list.map((g, i) => `<button type="button" data-ti="${i}" aria-pressed="${i === giftIdx}">${esc(g.studio)}</button>`).join("")}</div>` : ""}
       <button class="btn" type="button" data-next>${t.g1Btn}</button><button class="skip" type="button" data-close>${t.skip}</button>`;
+    // Changement de témoignage : la vidéo est remplacée et lancée dans le clic (repli en muet si le navigateur refuse le son).
+    box.querySelectorAll("[data-ti]").forEach((b) => b.addEventListener("click", () => {
+      const i = +b.dataset.ti, g = list[i], v = box.querySelector(".vid video"); if (!g || i === giftIdx) return;
+      giftIdx = i; box.querySelectorAll("[data-ti]").forEach((x) => x.setAttribute("aria-pressed", String(+x.dataset.ti === i)));
+      box.querySelector("#giftTitle").innerHTML = fill(t.g1Title, g);
+      if (!v || !giftSrc("src", g)) { giftOpen(1); return; }
+      v.pause(); v.poster = giftSrc("poster", g); v.title = g.studio; v.src = giftSrc("src", g); v.load(); v.muted = false;
+      // Muet seulement si le navigateur refuse le son (NotAllowedError) : un clic rapide sur un autre studio annule juste la lecture en cours (AbortError).
+      const p = v.play(); if (p && p.catch) p.catch((e) => { if (!e || e.name !== "NotAllowedError") return; v.muted = true; const q = v.play(); if (q && q.catch) q.catch(() => {}); });
+    }));
     if (step === 2) box.innerHTML = `<button class="x" type="button" data-close aria-label="×">×</button>
       <div class="gift-ic" aria-hidden="true">🎁</div><div class="mono">${t.g2Kicker}</div><h2 class="display" id="giftTitle">${t.g2Title}</h2><p>${t.g2Text}</p>
       <form novalidate><label>${t.phone}<input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="${t.phonePh}" required/></label>

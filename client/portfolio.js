@@ -60,6 +60,13 @@ window.DS_PORTFOLIO = {
     src: { fr: "../videos/apercus/temoignage-mediacast-fr.mp4", en: "../videos/apercus/temoignage-mediacast-en.mp4" },
     poster: { fr: "../videos/apercus/temoignage-mediacast-fr.jpg", en: "../videos/apercus/temoignage-mediacast-en.jpg" },
     video: "https://drive.google.com/file/d/1GNgz84s2gym0Z1EFUfLEHcrZMXZmk4Bw/preview", // témoignage vertical, 61 s (Drive, lecture seule)
+    // Autres témoignages (03/12/2026), tournés par Emma à Paris le 19/11 : Théo (Studio SBM) et Yanis (Blue Room), 39 s chacun.
+    // Droit à l'image validé d'après Cyriaque. La pop-up les propose sous la vidéo (un bouton par studio).
+    // Page anglaise : seuls les témoignages qui ont une version `en` sont proposés (pas de français sur la page US).
+    more: [
+      { studio: "Studio SBM", src: { fr: "../videos/apercus/temoignage-sbm-fr.mp4" }, poster: { fr: "../videos/apercus/temoignage-sbm-fr.jpg" } },
+      { studio: "Blue Room", src: { fr: "../videos/apercus/temoignage-blue-room-fr.mp4" }, poster: { fr: "../videos/apercus/temoignage-blue-room-fr.jpg" } },
+    ],
   },
 
   // Portfolios « recommandés » (14/11/2026) : lien ?k=CLÉ&r=<slug>. Pour les contacts qu'un client nous amène.
@@ -169,7 +176,9 @@ window.DS_PORTFOLIO = {
   // 15/11/2026 : rattachements vérifiés (chaînes YouTube, Vault) ; Elevéte → The Move Miami et Confessions Nocturnes → Prime Studio (réponse de Cyriaque).
   // Un clic sur un studio de la bande défilante ouvre toutes ses vidéos.
   videoStudios: {
-    "1f_J_-BPF7y_SVGedwqcicnV0o9NsbVYZ": "The Move Miami", // The Move Miami_Hannah Podcast_Extrait portfolio 4 min (IN IT)
+    // 03/12/2026 : l'extrait podcast de Hannah (id 1f_J_-…) est retiré de Podcast Premium à la demande de Cyriaque
+    // (fichier gardé dans le Drive, dossier « Retirés du portfolio (archives) »). Son reel IN IT le remplace côté Reels Premium.
+    "1xaBUnQsS67MxAvgaiWtCYp-FezuG4yUU": "The Move Miami", // Hannah IN IT · Stop Keeping Your Dreams To Yourself (reel)
     "1ia8YtxhGMepr49X4Mi-y3vLvcmnMtajV": "The Move Miami", // CV Studio Miami · 2
     "1lbWrUp4jGpwnH38HCs9LqOG0EM6cKim9": "The Move Miami", // CV Studio Miami · 5
     "1eKPTAC37BuDmq3wq-TAmLzksJy1F1Axa": "The Move Miami", // Elevate · Intro ép. 1

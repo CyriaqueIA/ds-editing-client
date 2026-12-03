@@ -59,12 +59,6 @@ window.DS_PREVIEWS = {
           "poster": "../videos/apercus/podcast-premium-en-dubai-vs-california-real-estate-which-ma-1oDMpQ.jpg",
           "title": "Dubai vs California Real Estate",
           "vertical": false
-        },
-        {
-          "src": "../videos/apercus/podcast-premium-en-the-move-miami-hannah-podcast-extrait-po-1f_J_-.mp4",
-          "poster": "../videos/apercus/podcast-premium-en-the-move-miami-hannah-podcast-extrait-po-1f_J_-.jpg",
-          "title": "The Move Miami · Hannah",
-          "vertical": false
         }
       ]
     }
@@ -125,6 +119,12 @@ window.DS_PREVIEWS = {
         "vertical": true
       },
       {
+        "src": "../videos/apercus/reels-premium-fr-yassine-el-karni-teaser-episode-1-1MuYm6.mp4",
+        "poster": "../videos/apercus/reels-premium-fr-yassine-el-karni-teaser-episode-1-1MuYm6.jpg",
+        "title": "Yassine El Karni · Teaser ép. 1",
+        "vertical": true
+      },
+      {
         "src": "../videos/apercus/reels-signature-fr-arouna-shorts-1mAfjK.mp4",
         "poster": "../videos/apercus/reels-signature-fr-arouna-shorts-1mAfjK.jpg",
         "title": "Arouna",
@@ -166,6 +166,12 @@ window.DS_PREVIEWS = {
         "src": "../videos/apercus/reels-premium-en-shub-reel-4-1QNDsM.mp4",
         "poster": "../videos/apercus/reels-premium-en-shub-reel-4-1QNDsM.jpg",
         "title": "Shub · Reel 4",
+        "vertical": true
+      },
+      {
+        "src": "../videos/apercus/reels-premium-en-the-move-miami-hannah-in-it-stop-keeping-1xaBUn.mp4",
+        "poster": "../videos/apercus/reels-premium-en-the-move-miami-hannah-in-it-stop-keeping-1xaBUn.jpg",
+        "title": "Hannah IN IT · Stop Keeping Your Dreams To Yourself",
         "vertical": true
       },
       {
@@ -592,6 +598,16 @@ window.DS_PREVIEWS = {
       "vertical": true
     },
     {
+      "id": "1xaBUnQsS67MxAvgaiWtCYp-FezuG4yUU",
+      "cat": "reels-shorts",
+      "tier": "premium",
+      "lang": "en",
+      "title": "Hannah IN IT · Stop Keeping Your Dreams To Yourself",
+      "path": "videos/apercus/reels-premium-en-the-move-miami-hannah-in-it-stop-keeping-1xaBUn.mp4",
+      "posterPath": "videos/apercus/reels-premium-en-the-move-miami-hannah-in-it-stop-keeping-1xaBUn.jpg",
+      "vertical": true
+    },
+    {
       "id": "1yFTfdK97HQfZ5AqAkZqROMkozCtIOCZD",
       "cat": "reels-shorts",
       "tier": "premium",
@@ -619,6 +635,16 @@ window.DS_PREVIEWS = {
       "title": "Thomas · Short 9",
       "path": "videos/apercus/reels-premium-fr-thomas-shorts-9-1I_eJg.mp4",
       "posterPath": "videos/apercus/reels-premium-fr-thomas-shorts-9-1I_eJg.jpg",
+      "vertical": true
+    },
+    {
+      "id": "1MuYm67hVh-wFKhVnGvopOyDC_o-4cuBl",
+      "cat": "reels-shorts",
+      "tier": "premium",
+      "lang": "fr",
+      "title": "Yassine El Karni · Teaser ép. 1",
+      "path": "videos/apercus/reels-premium-fr-yassine-el-karni-teaser-episode-1-1MuYm6.mp4",
+      "posterPath": "videos/apercus/reels-premium-fr-yassine-el-karni-teaser-episode-1-1MuYm6.jpg",
       "vertical": true
     },
     {
@@ -712,13 +738,13 @@ window.DS_PREVIEWS = {
       "vertical": false
     },
     {
-      "id": "1f_J_-BPF7y_SVGedwqcicnV0o9NsbVYZ",
+      "id": "1d0zMauzfK3MBqIr8ol14WnXOXoc16CeU",
       "cat": "podcast-interview",
-      "tier": "premium",
-      "lang": "en",
-      "title": "The Move Miami · Hannah",
-      "path": "videos/apercus/podcast-premium-en-the-move-miami-hannah-podcast-extrait-po-1f_J_-.mp4",
-      "posterPath": "videos/apercus/podcast-premium-en-the-move-miami-hannah-podcast-extrait-po-1f_J_-.jpg",
+      "tier": "signature",
+      "lang": "fr",
+      "title": "Alexis Dieux · Intro podcast",
+      "path": "videos/apercus/podcast-signature-fr-alexis-dieux-intro-podcast-1d0zMa.mp4",
+      "posterPath": "videos/apercus/podcast-signature-fr-alexis-dieux-intro-podcast-1d0zMa.jpg",
       "vertical": false
     },
     {
