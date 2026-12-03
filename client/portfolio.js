@@ -63,9 +63,11 @@ window.DS_PORTFOLIO = {
     // Autres témoignages (03/12/2026), tournés par Emma à Paris le 19/11 : Théo (Studio SBM) et Yanis (Blue Room), 39 s chacun.
     // Droit à l'image validé d'après Cyriaque. La pop-up les propose sous la vidéo (un bouton par studio).
     // Page anglaise : seuls les témoignages qui ont une version `en` sont proposés (pas de français sur la page US).
+    // en : doublage ElevenLabs (leur voix, clonée) + lip-sync Sync 3, 03/12/2026, accord de Théo et de Yanis transmis par Cyriaque.
+    // Sans mention IA, comme pour Mediacast.
     more: [
-      { studio: "Studio SBM", src: { fr: "../videos/apercus/temoignage-sbm-fr.mp4" }, poster: { fr: "../videos/apercus/temoignage-sbm-fr.jpg" } },
-      { studio: "Blue Room", src: { fr: "../videos/apercus/temoignage-blue-room-fr.mp4" }, poster: { fr: "../videos/apercus/temoignage-blue-room-fr.jpg" } },
+      { studio: "Studio SBM", src: { fr: "../videos/apercus/temoignage-sbm-fr.mp4", en: "../videos/apercus/temoignage-sbm-en.mp4" }, poster: { fr: "../videos/apercus/temoignage-sbm-fr.jpg", en: "../videos/apercus/temoignage-sbm-en.jpg" } },
+      { studio: "Blue Room", src: { fr: "../videos/apercus/temoignage-blue-room-fr.mp4", en: "../videos/apercus/temoignage-blue-room-en.mp4" }, poster: { fr: "../videos/apercus/temoignage-blue-room-fr.jpg", en: "../videos/apercus/temoignage-blue-room-en.jpg" } },
     ],
   },
 
