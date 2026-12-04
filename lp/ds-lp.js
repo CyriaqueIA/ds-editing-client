@@ -31,6 +31,9 @@
 
   /* ---------- 1 bis. preuve vidéo : survol = aperçu muet, clic = lecture avec le son ---------- */
   function wireVideos() {
+    function pauseOthers(self) {
+      document.querySelectorAll('.vcard video').forEach(function (o) { if (o !== self && !o.paused && !o.muted) o.pause(); });
+    }
     document.querySelectorAll('.vcard[data-video]').forEach(function (card) {
       var src = card.getAttribute('data-video'), v = null, opened = false;
 
@@ -39,10 +42,11 @@
         v = document.createElement('video');
         v.src = src; v.playsInline = true; v.loop = !opened; v.muted = muted;
         v.preload = 'none'; v.setAttribute('tabindex', '-1');
-        /* une seule vidéo avec le son à la fois : en lancer une met les autres en pause (trois témoignages côte à côte) */
+        /* une seule vidéo avec le son à la fois : en relancer une (bouton lecture du lecteur) met les autres en pause.
+           L'événement arrive après coup : si la vidéo a été mise en pause entre-temps, elle ne coupe personne. */
         v.addEventListener('play', function () {
-          if (v.muted) return;
-          document.querySelectorAll('.vcard video').forEach(function (o) { if (o !== v && !o.paused && !o.muted) o.pause(); });
+          if (v.paused || v.muted) return;
+          pauseOthers(v);
         });
         card.appendChild(v);
         return v;
@@ -67,7 +71,9 @@
         var el = make(false);
         el.muted = false; el.loop = false; el.controls = true;
         el.removeAttribute('tabindex');
-        el.play().catch(function () { el.muted = true; el.play().catch(function () {}); });
+        pauseOthers(el);
+        /* son refusé par le navigateur : on relance en muet. Mise en pause par une autre vidéo (AbortError) : on ne relance rien. */
+        el.play().catch(function (err) { if (err && err.name === 'AbortError') return; el.muted = true; el.play().catch(function () {}); });
       });
     });
   }
