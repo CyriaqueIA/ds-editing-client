@@ -180,25 +180,38 @@
       attribution: clickSummary()
     };
 
-    fetch(ENDPOINT, {
+    /* Deux chemins indépendants : la base du CRM (alerte Telegram) et le mail (FormSubmit).
+       Un seul des deux suffit pour confirmer au visiteur : une panne de FormSubmit ne fait plus perdre la demande. */
+    var crm = Promise.resolve(false);
+    try {
+      if (window.dsTrack && window.dsTrack.lead) {
+        /* la base n'accepte que contact / portfolio / gift (site_lead_add) : l'origine, le volume et le clic vont dans le message */
+        var sent = window.dsTrack.lead('contact', {
+          name: d.name, email: d.email, phone: d.phone || '', studio: d.studio || '',
+          project_type: d.project_type || lp,
+          message: d.message + '\n\n--- ' + origin + ' · ' + lp + ' ---\n' +
+            (d.phone ? 'Phone: ' + d.phone + '\n' : '') + (d.volume ? 'Volume: ' + d.volume + '\n' : '') + clickSummary()
+        });
+        if (sent && typeof sent.then === 'function') crm = sent.then(function (ok) { return !!ok; }, function () { return false; });
+      }
+    } catch (e) {}
+
+    /* FormSubmit répond HTTP 200 même quand il n'envoie rien (formulaire à activer) : on lit « success » */
+    var mail = fetch(ENDPOINT, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify(body)
     }).then(function (r) {
-      if (!r.ok) throw new Error('HTTP ' + r.status);
+      if (!r.ok) return false;
+      return r.json().then(function (j) { return String(j && j.success) === 'true'; }, function () { return true; });
+    }).catch(function () { return false; });
 
-      /* CRM interne + alerte Telegram (js/ds-track.js) */
-      try {
-        if (window.dsTrack && window.dsTrack.lead) {
-          /* la base n'accepte que contact / portfolio / gift (site_lead_add) : l'origine va dans le message */
-          window.dsTrack.lead('contact', {
-            name: d.name, email: d.email, studio: d.studio || '',
-            project_type: d.project_type || lp,
-            message: d.message + '\n\n--- ' + origin + ' · ' + lp + ' ---\n' + clickSummary()
-          });
-        }
-      } catch (e) {}
-
+    Promise.all([crm, mail]).then(function (res) {
+      if (!res[0] && !res[1]) {
+        toast('Something went wrong. Email us at contact@ds-editing.com.', 'error');
+        btn.disabled = false; if (label) label.textContent = original;
+        return;
+      }
       /* conversion Google Ads (ne part que si le tag est configuré) */
       try { if (window.dsGads && window.dsGads.lead) window.dsGads.lead({ page: lp }); } catch (e) {}
 
@@ -207,9 +220,6 @@
       if (done) { done.hidden = false; done.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
       btn.hidden = true;
       toast('Sent. We reply within 24 hours.', 'success');
-    }).catch(function () {
-      toast('Something went wrong. Email us at contact@ds-editing.com.', 'error');
-      btn.disabled = false; if (label) label.textContent = original;
     });
   });
 })();

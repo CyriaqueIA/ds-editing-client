@@ -166,8 +166,13 @@
   window.dsTrack = {
     lead: function (kind, d) {
       d = d || {}; if (!TEAM && started) { dirty = true; flush(); }
-      rpc('site_lead_add', { p: { kind: kind, name: d.name || '', email: d.email || '', studio: d.studio || '', project_type: d.project_type || '', message: d.message || '', lang: lang(), visit_token: TEAM ? null : TOKEN } });
+      var sent = rpc('site_lead_add', { p: { kind: kind, name: d.name || '', email: d.email || '', phone: d.phone || '', studio: d.studio || '', project_type: d.project_type || '', message: d.message || '', lang: lang(), visit_token: TEAM ? null : TOKEN } });
       if (!TEAM && consent() && window.posthog && posthog.identify && d.email) { try { posthog.identify(d.email, { name: d.name || '', studio: d.studio || '' }); } catch (e) {} }
+      /* promesse : true si la base a bien enregistré la demande (les pages d'arrivée s'en servent pour confirmer au visiteur) */
+      return Promise.resolve(sent).then(function (r) {
+        if (!r || !r.ok) return false;
+        return r.json().then(function (j) { return !!(j && j.ok); }, function () { return true; });
+      }).catch(function () { return false; });
     },
     booked: function (email) {
       if (TEAM) return;
