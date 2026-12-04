@@ -257,7 +257,7 @@ function buildLabels() {
   MARKET = { france_metropole: "France", usa: "USA", quebec: T("Québec", "Quebec"), uk: "UK", antilles_guyane: T("Antilles-Guyane", "French Caribbean"), suisse: T("Suisse", "Switzerland"), belgique: T("Belgique", "Belgium"), luxembourg: "Luxembourg", acadie_n_b: T("Acadie", "Acadia"), pays_bas: T("Pays-Bas", "Netherlands"), autre: T("Autre", "Other") };
   TYPE = { studio_podcast: T("Studio podcast", "Podcast studio"), infopreneur: "Infopreneur", youtuber: "YouTuber", agence: T("Agence", "Agency"), agence_smm_contenu: T("Agence contenu", "Content agency"), agence_video_production: T("Agence vidéo", "Video agency"), createur_media: T("Créateur / média", "Creator / media"), formateur_coach: T("Formateur / coach", "Trainer / coach"), autre: T("Autre", "Other") };
   KIND = { call: T("Appel", "Call"), email: T("Mail", "Email"), message: "Message", note: "Note", task: T("Tâche", "Task"), meeting: T("Rendez-vous", "Meeting"), stage: T("Étape", "Stage"), assistant: "Assistant" };
-  TABS = [["jour", T("Ma journée", "My day")], ["fiches", T("Fiches", "Leads")], ["tunnel", T("Tunnel", "Pipeline")], ["clients", "Clients"], ["mail", "Mailing"], ["chiffres", T("Chiffres", "Numbers")], ["bot", T("Bot et alertes", "Bot & alerts")], ["tele", T("Mode télé", "TV mode")]];
+  TABS = [["jour", T("Ma journée", "My day")], ["fiches", T("Fiches", "Leads")], ["tunnel", T("Tunnel", "Pipeline")], ["clients", "Clients"], ["site", T("Demandes du site", "Website requests")], ["mail", "Mailing"], ["chiffres", T("Chiffres", "Numbers")], ["bot", T("Bot et alertes", "Bot & alerts")], ["tele", T("Mode télé", "TV mode")]];
   CLIENT_STATUS = { client_actif: T("Actif", "Active"), en_pause: T("En pause", "Paused"), perdu: T("Perdu", "Lost"), test_livre: T("Test livré", "Test delivered"), prospect: "Prospect" };
   // Résultat d'appel : valeur française en base (webhook Onoff, import HubSpot), traduite à l'affichage seulement.
   OUTCOME = LANG === "en" ? { "Décroché": "Answered", "Occupé": "Busy", "Message laissé": "Left a message", "Messagerie": "Voicemail", "Répondeur": "Answering machine", "Pas de réponse": "No answer", "Appel manqué": "Missed call", "Mauvais numéro": "Wrong number" } : {};
@@ -851,12 +851,64 @@ function vSoon(key) {
     h("div", { class: "soon" }, [h("b", { text: T("Ce que fera cet onglet", "What this tab will do") }), h("ul", null, items.map((x) => h("li", { text: x }))), h("p", { class: "muted small", text: need })]),
   ]);
 }
-const VIEWS = { jour: vJour, fiches: vFiches, tunnel: vTunnel, clients: vClients, mail: () => vSoon("mail"), chiffres: vChiffres, bot: () => vSoon("bot"), tele: vTele };
+/* ---------- Demandes du site (04/12/2026) ----------
+   Les formulaires du site et des pages de pub Google Ads écrivent dans site_leads (js/ds-track.js → site_lead_add).
+   Lecture par site_visits_feed(), réservée aux comptes crm_members.sees_visits : l'onglet n'est montré qu'à eux.
+   Lecture seule : rien n'est modifié ici. 30 derniers jours (limite de la fonction en base). */
+const SITE = { state: "idle", leads: [], err: "" };
+async function loadSite() {
+  const { data, error } = await sb.rpc("site_visits_feed", { p_days: 30 });
+  if (error) { SITE.state = "err"; SITE.err = error.message || String(error); }
+  else { SITE.state = "ok"; SITE.leads = (data && data.leads) || []; }
+  if (S.me && S.tab === "site") render();
+}
+function siteOrigin(l) {
+  const m = (l.message || "").match(/^--- (.+?) ---$/m);   // posé par les pages d'arrivée : « --- GOOGLE ADS · studios --- »
+  if (m) return m[1];
+  return l.kind === "gift" ? T("Portfolio · cadeau", "Portfolio · gift") : l.kind === "portfolio" ? T("Portfolio · demande", "Portfolio · request") : T("Site · formulaire", "Website · form");
+}
+function vSite() {
+  if (SITE.state === "idle") { SITE.state = "loading"; loadSite(); }
+  const kind = { contact: T("Formulaire", "Form"), portfolio: T("Demande de portfolio", "Portfolio request"), gift: T("Cadeau débloqué", "Gift unlocked") };
+  const when = (iso) => { const x = new Date(iso); return frDate(iso) + " · " + p2(x.getHours()) + ":" + p2(x.getMinutes()); };
+  const card = (l) => {
+    const msg = (l.message || "").trim();
+    return h("div", { class: "box" }, [
+      h("div", { style: "display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between" }, [
+        h("b", { text: l.name || l.studio || T("Sans nom", "No name") }),
+        h("span", { style: "display:flex;gap:6px;flex-wrap:wrap" }, [h("span", { class: "pill", text: siteOrigin(l) }), l.country ? h("span", { class: "pill", text: l.country }) : null]),
+      ]),
+      h("div", { class: "muted small", text: [when(l.created_at), kind[l.kind] || l.kind, l.name && l.studio ? l.studio : null, l.project_type].filter(Boolean).join(" · ") }),
+      l.email || l.phone ? h("div", { style: "display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px" }, [
+        l.email ? h("a", { href: "mailto:" + l.email, text: l.email }) : null,
+        l.phone ? h("a", { href: "tel:" + l.phone.replace(/[^+\d]/g, ""), text: l.phone }) : null,
+      ]) : null,
+      msg ? h("div", { class: "muted", style: "white-space:pre-wrap;font-size:13.5px;line-height:1.5;overflow-wrap:anywhere", text: msg }) : null,
+    ]);
+  };
+  let body;
+  if (SITE.state === "loading" || SITE.state === "idle") body = h("div", { class: "empty", text: T("Chargement des demandes…", "Loading requests…") });
+  else if (SITE.state === "err") body = h("div", { class: "empty", text: /not allowed/i.test(SITE.err) ? T("Ce compte ne voit pas les demandes du site.", "This account cannot see website requests.") : T("Chargement impossible : ", "Could not load: ") + SITE.err });
+  else if (!SITE.leads.length) body = h("div", { class: "empty", text: T("Aucune demande sur les 30 derniers jours.", "No request in the last 30 days.") });
+  else body = h("div", { style: "display:grid;grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr));gap:12px" }, SITE.leads.map(card));
+  return h("div", { style: "display:flex;flex-direction:column;gap:14px" }, [
+    h("div", { class: "vh" }, [
+      h("h2", { text: T("Demandes du site", "Website requests") }),
+      h("div", { style: "display:flex;gap:10px;align-items:center" }, [
+        h("span", { class: "muted small", text: SITE.state === "ok" ? SITE.leads.length + T(" sur 30 jours", " in 30 days") : "" }),
+        h("button", { type: "button", class: "btn", disabled: SITE.state === "loading", onclick: () => { SITE.state = "loading"; render(); loadSite(); } }, [T("Actualiser", "Refresh")]),
+      ]),
+    ]),
+    h("p", { class: "muted small", text: T("Formulaires du site et des pages de pub Google Ads. Lecture seule. Chaque demande déclenche aussi l'alerte Telegram.", "Forms from the website and the Google Ads landing pages. Read-only. Each request also triggers the Telegram alert.") }),
+    body,
+  ]);
+}
+const VIEWS = { site: vSite, jour: vJour, fiches: vFiches, tunnel: vTunnel, clients: vClients, mail: () => vSoon("mail"), chiffres: vChiffres, bot: () => vSoon("bot"), tele: vTele };
 const CRM_ONLY_HIDDEN = ["mail", "bot", "tele"];   // compte « CRM seul » : pas les onglets pas encore construits ni la télé du bureau
 
 function render() {
   const tb = $("tabs"); tb.textContent = "";
-  const tabs = (S.me.role === "viewer" ? TABS.filter(([k]) => VIEWER_TABS.includes(k)) : TABS).filter(([k]) => !(S.crmOnly && CRM_ONLY_HIDDEN.includes(k)));
+  const tabs = (S.me.role === "viewer" ? TABS.filter(([k]) => VIEWER_TABS.includes(k)) : TABS).filter(([k]) => !(S.crmOnly && CRM_ONLY_HIDDEN.includes(k))).filter(([k]) => k !== "site" || S.me.sees_visits);
   if (!tabs.some(([k]) => k === S.tab)) S.tab = tabs[0][0];
   tabs.forEach(([k, l]) => tb.appendChild(h("button", { type: "button", role: "tab", "aria-selected": String(S.tab === k), onclick: () => { S.tab = k; S.note = ""; render(); } }, [l])));
   const v = $("view"); v.textContent = "";
@@ -1016,7 +1068,9 @@ async function boot(user) {
   if (QS_LANG) lsSet("crm_lang:" + S.uid, QS_LANG);
   setLang(QS_LANG || savedLang(S.uid) || defaultLang(S.uid));
   document.body.classList.toggle("crm-only", S.crmOnly);
-  S.me = me; S.tab = me.role === "viewer" ? "fiches" : "jour"; S.sel = null; S.open = null; S.actsFor = null;
+  S.me = me; S.tab = me.role === "viewer" ? "fiches" : "jour"; S.sel = null;
+  SITE.state = "idle"; SITE.leads = [];
+  if (location.hash === "#visits" && me.sees_visits) S.tab = "site";   // lien « Ouvrir le CRM » de l'alerte Telegram S.open = null; S.actsFor = null;
   $("login").hidden = true; $("app").hidden = false;
   const shared = !!OPEN_ACCESS && user.email === OPEN_ACCESS.email;
   $("logout").hidden = shared; $("notYou").hidden = !shared;   // session nominative : Déconnexion ; compte partagé : pas de bouton, mais un lien vers la connexion nominative
