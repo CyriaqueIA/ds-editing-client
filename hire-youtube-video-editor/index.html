@@ -71,6 +71,14 @@ body.atv .hero h1{font-size:clamp(36px,4.4vw,70px);line-height:1.03}
 .vtest blockquote{margin:0;font-size:clamp(18px,2.4vw,23px);line-height:1.4;letter-spacing:-.01em}
 .vtest .who{margin-top:14px;font-size:14px;color:#9AA3AD}
 .vtest .who b{color:#F5F5F1;font-weight:600}
+/* --- témoignages vidéo : trois studios à l'image (Mediacast, Studio SBM, Blue Room) --- */
+.vtests{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:24px auto;max-width:1000px}
+.vt{margin:0;border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:14px 14px 18px;background:rgba(255,255,255,.025);display:flex;flex-direction:column;gap:14px;min-width:0;scroll-snap-align:start}
+.vt .vcard{aspect-ratio:9/16;border-radius:12px}
+.vt blockquote{margin:0;font-size:16.5px;line-height:1.45;letter-spacing:-.01em}
+.vt .who{margin-top:auto;font-size:13px;color:#9AA3AD}
+.vt .who b{color:#F5F5F1;font-weight:600}
+@media(max-width:760px){.vtests{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:76%;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;padding-bottom:10px;max-width:none}}
 /* --- avis Trustpilot (réels, relevés le 03/12/2026) --- */
 .revs{display:grid;grid-template-columns:repeat(auto-fit,minmax(255px,1fr));gap:14px;margin:24px 0}
 .rev{border:1px solid rgba(255,255,255,.10);border-radius:16px;padding:22px;background:rgba(255,255,255,.02);display:flex;flex-direction:column;gap:13px;min-width:0}
@@ -112,7 +120,14 @@ body.atv .hero h1{font-size:clamp(36px,4.4vw,70px);line-height:1.03}
 .rel a{display:block;text-decoration:none;color:inherit;transition:border-color .2s}
 .rel a:hover{border-color:rgba(255,255,255,.3)}
 .rel a .go{display:inline-block;margin-top:14px;font-size:13px;color:#F5F5F1}
-.vt-cap{margin:0;font-size:clamp(18px,2.4vw,23px);line-height:1.4;letter-spacing:-.01em}
+/* témoignages vidéo : trois studios à l'image (Mediacast, Studio SBM, Blue Room) */
+.vtests{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:24px auto;max-width:1000px}
+.vt{margin:0;border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:14px 14px 18px;background:rgba(255,255,255,.025);display:flex;flex-direction:column;gap:14px;min-width:0;scroll-snap-align:start}
+.vt .vcard{aspect-ratio:9/16;border-radius:12px}
+.vt blockquote{margin:0;font-size:16.5px;line-height:1.45;letter-spacing:-.01em}
+.vt .who{margin-top:auto;font-size:13px;color:#9AA3AD}
+.vt .who b{color:#F5F5F1;font-weight:600}
+@media(max-width:760px){.vtests{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:76%;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;padding-bottom:10px;max-width:none}}
 .lp-foot .fl{display:flex;flex-wrap:wrap;gap:8px 18px}
 /* la colonne des étapes : « EXPRESS » ne tient pas dans 56 px */
 .pt{grid-template-columns:84px 1fr}
@@ -272,15 +287,25 @@ body.atv .hero h1{font-size:clamp(36px,4.4vw,70px);line-height:1.03}
 <div class="wrap">
 <div class="shead">
 <div><span class="kick">What clients say</span><h2 class="disp h2">Reviews we <span class="ac">didn't write.</span></h2></div>
-<p class="lead">A client on camera, and public reviews on Trustpilot left by the people whose videos we edit.</p>
+<p class="lead">Three clients on camera, and public reviews on Trustpilot left by the people whose videos we edit.</p>
 </div>
 
-<div class="vtest rv-in">
-  <button type="button" class="vcard" data-nohover data-video="/videos/apercus/temoignage-mediacast-en.mp4"><img src="/videos/apercus/temoignage-mediacast-en.jpg" alt="Video testimonial from the Mediacast podcast studio" loading="lazy"><span class="ov"><i></i></span><span class="lab">Watch · 1 min</span></button>
-  <div>
-    <p class="vt-cap">A client talking on camera about what changed once they stopped editing in-house.</p>
-    <div class="who"><b>Mediacast</b> · podcast studio, France · filmed for us</div>
-  </div>
+<div class="vtests rv-in">
+  <figure class="vt">
+    <button type="button" class="vcard" data-nohover data-video="/videos/apercus/temoignage-mediacast-en.mp4"><img src="/videos/apercus/temoignage-mediacast-en.jpg" alt="Video testimonial from the founder of the Mediacast podcast studio" loading="lazy"><span class="ov"><i></i></span><span class="lab">Watch · 1 min</span></button>
+    <blockquote>“Their biggest strength for me is how they lighten our mental load.”</blockquote>
+    <figcaption class="who"><b>Mediacast</b> · podcast studio, Marseille</figcaption>
+  </figure>
+  <figure class="vt">
+    <button type="button" class="vcard" data-nohover data-video="/videos/apercus/temoignage-sbm-en.mp4"><img src="/videos/apercus/temoignage-sbm-en.jpg" alt="Video testimonial from Théo, founder of Studio SBM" loading="lazy"><span class="ov"><i></i></span><span class="lab">Watch · 39 sec</span></button>
+    <blockquote>“Clients have been very satisfied since we switched to DS Editing.”</blockquote>
+    <figcaption class="who"><b>Studio SBM</b> · Théo, founder · Paris</figcaption>
+  </figure>
+  <figure class="vt">
+    <button type="button" class="vcard" data-nohover data-video="/videos/apercus/temoignage-blue-room-en.mp4"><img src="/videos/apercus/temoignage-blue-room-en.jpg" alt="Video testimonial from Yanis at the Blue Room podcast studio" loading="lazy"><span class="ov"><i></i></span><span class="lab">Watch · 39 sec</span></button>
+    <blockquote>“Sometimes we send over raw files at 10 p.m. and by 8 a.m. the next morning, we get the file back for the client.”</blockquote>
+    <figcaption class="who"><b>Blue Room</b> · Yanis · Paris</figcaption>
+  </figure>
 </div>
 
 <div class="revs">

@@ -41,6 +41,11 @@
         v = document.createElement('video');
         v.src = src; v.playsInline = true; v.loop = !opened; v.muted = muted;
         v.preload = 'none'; v.setAttribute('tabindex', '-1');
+        /* une seule vidéo avec le son à la fois : en lancer une met les autres en pause (trois témoignages côte à côte) */
+        v.addEventListener('play', function () {
+          if (v.muted) return;
+          document.querySelectorAll('.vcard video').forEach(function (o) { if (o !== v && !o.paused && !o.muted) o.pause(); });
+        });
         card.appendChild(v);
         return v;
       }
