@@ -21,8 +21,8 @@
    modélisation, et le mail du lead contient de toute façon le mot-clé.
    ============================================================ */
 window.DS_GADS = {
-  id: '',    /* ex. 'AW-123456789' */
-  lead: ''   /* ex. 'AbC-D_efGhIjK' */
+  id: 'AW-18610308835',        /* compte Google Ads 700-020-7900 */
+  lead: 'QctzCNPd4MUdEOONi6pF'  /* action de conversion « Lead — formulaire LP » */
 };
 
 (function () {
