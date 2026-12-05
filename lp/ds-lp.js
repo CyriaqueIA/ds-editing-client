@@ -10,6 +10,20 @@
 (function () {
   'use strict';
 
+  /* Langue de la page (<html lang>) : les messages du formulaire et les nombres suivent. Anglais par défaut. */
+  var FR = (document.documentElement.lang || '').toLowerCase().indexOf('fr') === 0;
+  var TXT = FR ? {
+    fill: 'Merci d\u2019indiquer votre nom, votre e-mail et quelques mots sur vos vidéos.',
+    sending: 'Envoi…',
+    fail: 'Un problème est survenu. Écrivez-nous à contact@ds-editing.com.',
+    sent: 'Envoyé. On vous répond sous 24 h.'
+  } : {
+    fill: 'Please fill in your name, email and a short brief.',
+    sending: 'Sending…',
+    fail: 'Something went wrong. Email us at contact@ds-editing.com.',
+    sent: 'Sent. We reply within 24 hours.'
+  };
+
   /* ---------- 1. révélation au scroll ---------- */
   document.documentElement.classList.add('js');
   if ('IntersectionObserver' in window) {
@@ -95,7 +109,7 @@
         function run(t) {
           if (!t0) t0 = t;
           var p = Math.min(1, (t - t0) / D), eased = 1 - Math.pow(1 - p, 3);
-          el.textContent = Math.round(to * eased).toLocaleString('en-US');
+          el.textContent = Math.round(to * eased).toLocaleString(FR ? 'fr-FR' : 'en-US');
           if (p < 1) requestAnimationFrame(run);
         }
         requestAnimationFrame(run);
@@ -163,11 +177,11 @@
     var d = Object.fromEntries(new FormData(form).entries());
     if (d._honey) return;
     if (!(d.name || '').trim() || !(d.email || '').trim() || !(d.message || '').trim()) {
-      toast('Please fill in your name, email and a short brief.', 'error'); return;
+      toast(TXT.fill, 'error'); return;
     }
     var btn = form.querySelector('button[type="submit"]'), label = btn.querySelector('.js-submit-label');
     var original = label ? label.textContent : '';
-    btn.disabled = true; if (label) label.textContent = 'Sending…';
+    btn.disabled = true; if (label) label.textContent = TXT.sending;
 
     var lp = form.getAttribute('data-lp') || 'lp';
     /* origine du contact : « GOOGLE ADS » sur les pages d'arrivée, « SITE » sur les pages du site (data-origin) */
@@ -208,7 +222,7 @@
 
     Promise.all([crm, mail]).then(function (res) {
       if (!res[0] && !res[1]) {
-        toast('Something went wrong. Email us at contact@ds-editing.com.', 'error');
+        toast(TXT.fail, 'error');
         btn.disabled = false; if (label) label.textContent = original;
         return;
       }
@@ -219,7 +233,7 @@
       var done = form.querySelector('.js-lp-done');
       if (done) { done.hidden = false; done.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
       btn.hidden = true;
-      toast('Sent. We reply within 24 hours.', 'success');
+      toast(TXT.sent, 'success');
     });
   });
 })();

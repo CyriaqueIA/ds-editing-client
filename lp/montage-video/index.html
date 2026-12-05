@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="fr" class="lang-ok">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#050607">
+<title>Montage vidéo professionnel pour créateurs et entreprises · DS Editing</title>
+<meta name="description" content="Un monteur vidéo dédié pour vos podcasts, vidéos YouTube, reels et vidéos d’entreprise : montage, extraits, sous-titres, mixage. Votre premier montage est offert.">
+<meta name="robots" content="noindex,follow">
+<link rel="canonical" href="https://ds-editing.com/lp/montage-video/">
+<link rel="icon" href="../../ds-media/logo.png">
+<link rel="apple-touch-icon" href="../../ds-media/logo.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Montage vidéo professionnel. Un tournage, une semaine de contenu.">
+<meta property="og:description" content="Un monteur dédié pour vos longs formats et vos extraits. Premier montage offert, sans engagement.">
+<meta property="og:image" content="../../ds-media/pod-pau.jpg">
+
+<link rel="stylesheet" href="../../css/ds-site.css">
+<link rel="stylesheet" href="../../css/ds-atv.css">
+<link rel="stylesheet" href="../../css/ds-themes.css">
+<link rel="stylesheet" href="../../css/ds-motion.css">
+<link rel="stylesheet" href="../../css/ds-chrome.css">
+<link rel="stylesheet" href="../../css/ds-extras.css">
+<link rel="stylesheet" href="../../css/ds-consent.css">
+<script>window.__DS_TWEAKS__={"accent":"white","style":"atv","motion":true,"logo":"rec"};
+window.DS_POSTHOG={key:"phc_w45PRxEUceX65owmCK38DkQ3y8aRCHigUBKvDfyTAisi",host:"https://eu.i.posthog.com"};</script>
+<style>
+/* Grand titre = le mot-clé cherché : plus long qu'un slogan, donc plus petit, pour garder le bouton visible sans défiler. */
+.hero-in{max-width:none}
+body.atv .hero h1{font-size:clamp(36px,4.4vw,70px);line-height:1.03}
+.hero p.lead b{color:#fff}
+.lp-nav .nav-in{justify-content:space-between}
+/* téléphones étroits (360 px et moins) : le bouton du haut ne doit pas dépasser de l'écran */
+@media(max-width:420px){.lp-nav .btn-sm{padding-left:12px;padding-right:12px;font-size:12px;white-space:nowrap}}
+@media(max-width:345px){.lp-nav .btn-sm{display:none}}
+.lp-trust{display:flex;flex-wrap:wrap;gap:10px 26px;align-items:center;justify-content:center;padding:26px 0;border-top:1px solid rgba(255,255,255,.08);border-bottom:1px solid rgba(255,255,255,.08)}
+.lp-trust span{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#9AA3AD}
+.lp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
+.lp-card{border:1px solid rgba(255,255,255,.10);border-radius:18px;padding:26px;background:rgba(255,255,255,.02)}
+.lp-card h4{margin:14px 0 8px;font-size:19px;letter-spacing:-.02em}
+.lp-card p{color:#9AA3AD;font-size:15px;line-height:1.55;margin:0}
+.lp-card .mono{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#6F7883}
+.lp-check{list-style:none;padding:0;margin:22px 0 0;display:grid;gap:12px}
+.lp-check li{display:flex;gap:12px;align-items:flex-start;font-size:16px;line-height:1.5}
+.lp-check li b{display:block;font-weight:600}
+.lp-check li span.tick{flex:0 0 22px;width:22px;height:22px;border-radius:50%;background:#F5F5F1;color:#050607;display:grid;place-items:center;font-size:12px;font-weight:700;margin-top:2px}
+.lp-two{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(28px,5vw,70px);align-items:start}
+@media(max-width:900px){.lp-two{grid-template-columns:1fr}}
+.lp-done{margin-top:18px;padding:18px 20px;border-radius:14px;border:1px solid rgba(245,245,241,.25);background:rgba(245,245,241,.06)}
+.lp-done b{display:block;margin-bottom:6px}
+.lp-done p{margin:0;color:#9AA3AD;font-size:14px;line-height:1.55}
+.lp-foot{padding:40px 0;border-top:1px solid rgba(255,255,255,.08);color:#6F7883;font-size:13px;display:flex;flex-wrap:wrap;gap:10px 22px;justify-content:space-between}
+.lp-foot a{color:#9AA3AD}
+/* --- preuve vidéo : survol = aperçu muet, clic = son + contrôles (lp/ds-lp.js) --- */
+.proof-rail{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(265px,1fr);gap:14px;overflow-x:auto;padding-bottom:10px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
+.proof-rail.r916{grid-auto-columns:minmax(185px,1fr)}
+.vcard{position:relative;border:1px solid rgba(255,255,255,.12);border-radius:16px;overflow:hidden;aspect-ratio:16/9;background:#0C0E10;cursor:pointer;scroll-snap-align:start;padding:0;margin:0;display:block;width:100%;min-width:0;color:inherit;text-align:left;font:inherit}
+.proof-rail.r916 .vcard{aspect-ratio:9/16}
+.vcard img,.vcard video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.vcard video{z-index:2}
+.vcard .ov{position:absolute;inset:0;z-index:3;display:grid;place-items:center;background:linear-gradient(180deg,rgba(0,0,0,.08),rgba(0,0,0,.5))}
+.vcard.playing .ov,.vcard.playing .lab{display:none}
+.vcard .ov i{width:52px;height:52px;border-radius:50%;background:rgba(245,245,241,.94);display:grid;place-items:center}
+.vcard .ov i::after{content:"";width:0;height:0;border-left:15px solid #050607;border-top:9px solid transparent;border-bottom:9px solid transparent;margin-left:4px}
+.vcard .lab{position:absolute;left:13px;bottom:11px;z-index:4;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#F5F5F1;text-shadow:0 1px 8px rgba(0,0,0,.9)}
+.railh{font-family:inherit;font-size:12px;font-weight:500;letter-spacing:.2em;text-transform:uppercase;color:#6F7883;margin:4px 0 12px}
+.railh+.proof-rail{margin-bottom:26px}
+/* --- témoignage vidéo client --- */
+.vtest{display:grid;grid-template-columns:230px 1fr;gap:clamp(20px,4vw,40px);align-items:center;border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:clamp(18px,3vw,28px);background:rgba(255,255,255,.025);margin:24px 0}
+@media(max-width:700px){.vtest{grid-template-columns:1fr}}
+.vtest .vcard{aspect-ratio:9/16;border-radius:14px}
+.vtest blockquote{margin:0;font-size:clamp(18px,2.4vw,23px);line-height:1.4;letter-spacing:-.01em}
+.vtest .who{margin-top:14px;font-size:14px;color:#9AA3AD}
+.vtest .who b{color:#F5F5F1;font-weight:600}
+/* --- chaînes qu'on monte (publiques, déjà sur le site) --- */
+.chns{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:22px 0}
+.chn2{display:flex;gap:14px;align-items:center;border:1px solid rgba(255,255,255,.10);border-radius:16px;padding:16px 18px;background:rgba(255,255,255,.02);min-width:0}
+.chn2 .av{flex:0 0 46px;width:46px;height:46px;border-radius:50%;background:rgba(245,245,241,.1);display:grid;place-items:center;overflow:hidden;font-size:12px;font-weight:700;letter-spacing:.04em}
+.chn2 .av img{width:100%;height:100%;object-fit:cover}
+.chn2 b{display:block;font-weight:600;font-size:15.5px}
+.chn2 span{font-size:13px;color:#9AA3AD}
+/* --- témoignages vidéo : trois studios à l'image (Mediacast, Studio SBM, Blue Room) --- */
+.vtests{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:24px auto;max-width:1000px}
+.vt{margin:0;border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:14px 14px 18px;background:rgba(255,255,255,.025);display:flex;flex-direction:column;gap:14px;min-width:0;scroll-snap-align:start}
+.vt .vcard{aspect-ratio:9/16;border-radius:12px}
+.vt blockquote{margin:0;font-size:16.5px;line-height:1.45;letter-spacing:-.01em}
+.vt .who{margin-top:auto;font-size:13px;color:#9AA3AD}
+.vt .who b{color:#F5F5F1;font-weight:600}
+@media(max-width:760px){.vtests{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:76%;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;padding-bottom:10px;max-width:none}}
+/* --- avis Trustpilot (réels, relevés le 03/12/2026) --- */
+.revs{display:grid;grid-template-columns:repeat(auto-fit,minmax(255px,1fr));gap:14px;margin:24px 0}
+.rev{border:1px solid rgba(255,255,255,.10);border-radius:16px;padding:22px;background:rgba(255,255,255,.02);display:flex;flex-direction:column;gap:13px;min-width:0}
+.rev .st{display:flex;gap:3px}
+.rev .st i{width:14px;height:14px;background:#00B67A;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
+.rev p{margin:0;font-size:15.5px;line-height:1.55}
+.rev .who{margin-top:auto;font-size:13px;color:#9AA3AD}
+.rev .who b{color:#F5F5F1;font-weight:600}
+.tp{display:inline-flex;align-items:center;gap:12px;border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:11px 20px;text-decoration:none;font-size:14px;color:#9AA3AD}
+.tp b{font-size:18px;color:#F5F5F1;font-weight:600}
+.tp .st{display:flex;gap:3px}
+.tp .st i{width:13px;height:13px;background:#00B67A;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
+/* --- un vrai studio : photos et visages --- */
+.shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:10px;margin:22px 0 0}
+.shots img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:13px;display:block;border:1px solid rgba(255,255,255,.08)}
+.faces{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:20px}
+.faces img{width:46px;height:46px;border-radius:50%;object-fit:cover;border:1px solid rgba(255,255,255,.2)}
+.faces span{font-size:14px;color:#9AA3AD}
+/* la colonne des étapes : « EXPRESS » ne tient pas dans 56 px */
+.pt{grid-template-columns:84px 1fr}
+</style>
+</head>
+
+<body class="atv motion" data-logo="rec">
+
+<header class="nav lp-nav" id="nav" style="position:sticky;top:0">
+<div class="wrap nav-in">
+<a class="logo" href="#top" aria-label="DS Editing"><span class="lv lv-rec"><i></i>DS<em>Editing</em></span></a>
+<a class="btn btn-ac btn-sm" href="#brief">1er montage offert</a>
+</div>
+</header>
+
+<!-- ============ 1. ACCROCHE ============ -->
+<section class="hero" id="top">
+<div class="hero-media crop"><video src="../../ds-media/pod-daniel-hero.mp4" poster="../../ds-media/pod-pau.jpg" autoplay muted loop playsinline preload="auto"></video></div>
+<div class="wrap" style="width:100%">
+<div class="hero-in">
+<div class="series rv-in"><b>DS</b><span class="js-kw-series">Montage pour créateurs &amp; entreprises</span></div>
+<h1 class="disp rv-in js-kw-h1">Montage vidéo professionnel.<br><em>Un monteur dédié.</em></h1>
+<div class="meta rv-in">
+<a class="match hstars" href="https://fr.trustpilot.com/review/ds-editing.com" target="_blank" rel="noopener"><span class="stars sm"><i></i><i></i><i></i><i></i><i></i></span><span>4,4 sur Trustpilot</span></a>
+<span>Délai express</span>
+<span class="box">7j/7</span>
+</div>
+<p class="lead rv-in"><b>Un tournage. Une semaine de contenu.</b> Vous tournez. On monte la vidéo, on sort les extraits, on ajoute les sous-titres, on mixe le son, et vous recevez de quoi publier toute la semaine. Un monteur attitré, pas la loterie des plateformes de freelances.</p>
+<div class="hero-cta rv-in">
+<a class="btn btn-play" href="#brief"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4l15 8-15 8z"></path></svg><span>Mon 1er montage offert</span></a>
+<a class="btn btn-gray" href="#how"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"></circle><path d="M10 9l5 3-5 3z"></path></svg><span>Comment ça marche</span></a>
+</div>
+<div class="top10 rv-in"><i style="white-space:nowrap;width:auto;padding:0 8px">25M+</i><span>Vues générées pour des créateurs, coachs et dirigeants</span></div>
+</div>
+</div>
+<div class="hero-age">Bali · Miami · Paris</div>
+</section>
+
+<div class="wrap"><div class="lp-trust">
+<span>Long format</span><span>Reels &amp; Shorts</span><span>Sous-titres animés</span><span>Miniatures</span><span>Sound design</span><span>Étalonnage</span><span>21+ monteurs</span>
+</div></div>
+
+<!-- ============ PREUVE 1 : le travail lui-même ============ -->
+<section class="section" id="work" style="padding-bottom:clamp(20px,3vw,40px)">
+<div class="wrap">
+<div class="shead">
+<div><span class="kick">Le travail</span><h2 class="disp h2">Regardez <span class="ac">avant de nous écrire.</span></h2></div>
+<p class="lead">Douze extraits de vrais montages, en français. Survolez pour un aperçu, cliquez pour regarder avec le son.</p>
+</div>
+
+<h3 class="railh">Les formats courts — 9:16, prêts à publier</h3>
+<div class="proof-rail r916">
+  <button type="button" class="vcard rv-in" data-nohover data-video="../../videos/apercus/reels-signature-fr-emilya-reels-project-1-1EoQv5.mp4"><img src="../../videos/apercus/reels-signature-fr-emilya-reels-project-1-1EoQv5.jpg" alt="Reel vertical, finition Signature"><span class="ov"><i></i></span><span class="lab">Signature</span></button>
+  <button type="button" class="vcard rv-in" data-nohover data-video="../../videos/apercus/reels-premium-fr-yassine-el-karni-teaser-episode-1-1MuYm6.mp4"><img src="../../videos/apercus/reels-premium-fr-yassine-el-karni-teaser-episode-1-1MuYm6.jpg" alt="Teaser vertical d’un épisode"><span class="ov"><i></i></span><span class="lab">Teaser d’épisode</span></button>
+  <button type="button" class="vcard rv-in" data-nohover data-video="../../videos/apercus/reels-signature-fr-arouna-shorts-1mAfjK.mp4"><img src="../../videos/apercus/reels-signature-fr-arouna-shorts-1mAfjK.jpg" alt="Short vertical tiré d’une interview"><span class="ov"><i></i></span><span class="lab">Extrait d’interview</span></button>
+  <button type="button" class="vcard rv-in" data-video="../../videos/apercus/reels-premium-fr-thomas-shorts-9-1I_eJg.mp4"><img src="../../videos/apercus/reels-premium-fr-thomas-shorts-9-1I_eJg.jpg" alt="Short vertical avec sous-titres animés"><span class="ov"><i></i></span><span class="lab">Premium</span></button>
+  <button type="button" class="vcard rv-in" data-video="../../videos/apercus/reels-signature-fr-reels-2-1OkJPB.mp4"><img src="../../videos/apercus/reels-signature-fr-reels-2-1OkJPB.jpg" alt="Reel vertical avec motion design"><span class="ov"><i></i></span><span class="lab">Motion</span></button>
+  <button type="button" class="vcard rv-in" data-video="../../videos/apercus/reels-premium-fr-shorts-11-1n-nad.mp4"><img src="../../videos/apercus/reels-premium-fr-shorts-11-1n-nad.jpg" alt="Extrait vertical tiré d’un podcast"><span class="ov"><i></i></span><span class="lab">Extrait de podcast</span></button>
+  <button type="button" class="vcard rv-in" data-video="../../videos/apercus/reels-standard-fr-reels-editing-style-3-1VuPLB.mp4"><img src="../../videos/apercus/reels-standard-fr-reels-editing-style-3-1VuPLB.jpg" alt="Reel vertical, finition Standard"><span class="ov"><i></i></span><span class="lab">Standard</span></button>
+  <button type="button" class="vcard rv-in" data-nohover data-video="../../videos/apercus/youtube-docu-fr-face-cam-ta-colere-cache-autre-chose-1m48K2.mp4"><img src="../../videos/apercus/youtube-docu-fr-face-cam-ta-colere-cache-autre-chose-1m48K2.jpg" alt="Vidéo face caméra, verticale"><span class="ov"><i></i></span><span class="lab">Face caméra</span></button>
+</div>
+
+<h3 class="railh">Le long format</h3>
+<div class="proof-rail">
+  <button type="button" class="vcard rv-in" data-video="../../videos/apercus/podcast-signature-fr-alexis-dieux-intro-podcast-1d0zMa.mp4"><img src="../../videos/apercus/podcast-signature-fr-alexis-dieux-intro-podcast-1d0zMa.jpg" alt="Intro de podcast, finition Signature"><span class="ov"><i></i></span><span class="lab">Intro de podcast</span></button>
+  <button type="button" class="vcard rv-in" data-nohover data-video="../../videos/apercus/youtube-docu-fr-michel-khoury-avocate-emprise-et-couple--1GIIae.mp4"><img src="../../videos/apercus/youtube-docu-fr-michel-khoury-avocate-emprise-et-couple--1GIIae.jpg" alt="Interview long format avec habillage"><span class="ov"><i></i></span><span class="lab">Interview · long format</span></button>
+  <button type="button" class="vcard rv-in" data-video="../../videos/apercus/podcast-standard-fr-basic-fr-version1-1SJj0C.mp4"><img src="../../videos/apercus/podcast-standard-fr-basic-fr-version1-1SJj0C.jpg" alt="Épisode de podcast, finition Standard"><span class="ov"><i></i></span><span class="lab">Podcast · Standard</span></button>
+  <button type="button" class="vcard rv-in" data-nohover data-video="../../videos/apercus/youtube-docu-fr-confessions-nocturnes-aina-sans-tabou-1QhuZe.mp4"><img src="../../videos/apercus/youtube-docu-fr-confessions-nocturnes-aina-sans-tabou-1QhuZe.jpg" alt="Émission long format avec titrage"><span class="ov"><i></i></span><span class="lab">Émission · titrage</span></button>
+</div>
+
+<h3 class="railh">Les chaînes qu’on monte chaque semaine</h3>
+<div class="chns">
+  <div class="chn2 rv-in"><span class="av"><img src="https://unavatar.io/youtube/GSTPodcast" alt="" onerror="this.remove()">GST</span><div><b>GST Podcast</b><span>Podcast long format · multicam · sound design</span></div></div>
+  <div class="chn2 rv-in"><span class="av"><img src="../../ds-media/clients/a-life-elsewhere.png" alt="" onerror="this.remove()">ALE</span><div><b>A Life Elsewhere</b><span>Voyage et lifestyle · rythme et étalonnage cinéma</span></div></div>
+  <div class="chn2 rv-in"><span class="av"><img src="https://unavatar.io/youtube/ggbenitezinternational" alt="" onerror="this.remove()">GG</span><div><b>GG Benitez International</b><span>Contenu de marque et fondateur · forte rétention</span></div></div>
+</div>
+</div>
+</section>
+
+<!-- ============ 2. L'OFFRE ============ -->
+<section class="offer">
+<div class="wrap offer-in">
+<div class="disp rv-in">1er montage.<br>Offert.</div>
+<div class="rv-in">
+<p>Envoyez un vrai tournage. On vous renvoie la vidéo montée <b>et</b> un extrait vertical, au niveau de ce qu’on livre tous les jours. Sans carte bancaire, sans contrat : si ce n’est pas mieux que ce que vous avez aujourd’hui, vous n’allez pas plus loin.</p>
+<ul>
+<li><span class="oi">🎁</span><span>Un montage + un extrait vertical, offerts</span></li>
+<li><span class="oi">⚡</span><span>Délai express, monteurs disponibles 7j/7</span></li>
+<li><span class="oi">🔁</span><span>Un aller-retour de retours inclus à chaque livraison</span></li>
+</ul>
+<a class="btn" href="#brief">Je veux mon montage offert</a>
+</div>
+</div>
+<div class="offer-strip"><div class="rail-track" data-loop><span>1er montage offert</span><span>·</span><span>Podcast</span><span>·</span><span>YouTube long format</span><span>·</span><span>Reels &amp; Shorts</span><span>·</span><span>Sous-titres animés</span><span>·</span><span>Délai express</span><span>·</span><span>1 aller-retour inclus</span><span>·</span><span>Disponibles 7j/7</span><span>·</span></div></div>
+</section>
+
+<!-- ============ PREUVE 2 : témoignages vidéo et avis Trustpilot réels (relevés le 05/12/2026, texte d'origine) ============ -->
+<section class="section" id="reviews">
+<div class="wrap">
+<div class="shead">
+<div><span class="kick">Ce que disent nos clients</span><h2 class="disp h2">Des avis qu’on <span class="ac">n’a pas écrits.</span></h2></div>
+<p class="lead">Trois clients face caméra, et des avis publics laissés sur Trustpilot par ceux dont on monte les vidéos.</p>
+</div>
+
+<div class="vtests rv-in">
+  <figure class="vt">
+    <button type="button" class="vcard" data-nohover data-video="../../videos/apercus/temoignage-mediacast-fr.mp4"><img src="../../videos/apercus/temoignage-mediacast-fr.jpg" alt="Témoignage vidéo de la fondatrice du studio podcast Mediacast"><span class="ov"><i></i></span><span class="lab">Voir · 1 min</span></button>
+    <blockquote>« Leur point fort pour moi, c’est qu’ils nous enlèvent de la charge mentale. »</blockquote>
+    <figcaption class="who"><b>Mediacast</b> · studio podcast, Marseille</figcaption>
+  </figure>
+  <figure class="vt">
+    <button type="button" class="vcard" data-nohover data-video="../../videos/apercus/temoignage-sbm-fr.mp4"><img src="../../videos/apercus/temoignage-sbm-fr.jpg" alt="Témoignage vidéo de Théo, fondateur de Studio SBM"><span class="ov"><i></i></span><span class="lab">Voir · 39 s</span></button>
+    <blockquote>« Les clients sont très satisfaits depuis qu’on est passé avec DS Editing. »</blockquote>
+    <figcaption class="who"><b>Studio SBM</b> · Théo, fondateur · Paris</figcaption>
+  </figure>
+  <figure class="vt">
+    <button type="button" class="vcard" data-nohover data-video="../../videos/apercus/temoignage-blue-room-fr.mp4"><img src="../../videos/apercus/temoignage-blue-room-fr.jpg" alt="Témoignage vidéo de Yanis, du studio podcast Blue Room"><span class="ov"><i></i></span><span class="lab">Voir · 39 s</span></button>
+    <blockquote>« On livre des fichiers des fois bruts à 22h. Et le lendemain à 8h, on reçoit le fichier livré client. »</blockquote>
+    <figcaption class="who"><b>Blue Room</b> · Yanis · Paris</figcaption>
+  </figure>
+</div>
+
+<div class="revs">
+  <div class="rev rv-in">
+    <span class="st"><i></i><i></i><i></i><i></i><i></i></span>
+    <p>« je suis passé avec eux sur un format mensuel pour des reels insta et le travail est très professionnelle, livraison des vidéos rapides et de hautes qualités (amélioration net de mon taux de rétention sur mes vidéos) »</p>
+    <span class="who"><b>Noa</b> · juillet 2026</span>
+  </div>
+  <div class="rev rv-in">
+    <span class="st"><i></i><i></i><i></i><i></i><i></i></span>
+    <p>« Une équipe pro, reactive et à l’écoute des besoins. C’est essentiel pour déléguer sereinement les montages de nos clients ! Merci »</p>
+    <span class="who"><b>Médiacast</b> · France · août 2026</span>
+  </div>
+  <div class="rev rv-in">
+    <span class="st"><i></i><i></i><i></i><i></i><i></i></span>
+    <p>« Super collaboration avec DS. Une équipe à l’ecoute et reactive. Des prises d’initiative sur la qualité des montages, très appreciées par les clients ! Je recommande »</p>
+    <span class="who"><b>SBM</b> · novembre 2026</span>
+  </div>
+</div>
+<a class="tp" href="https://fr.trustpilot.com/review/ds-editing.com" target="_blank" rel="noopener"><b>4,4</b><span class="st"><i></i><i></i><i></i><i></i><i></i></span><span>11 avis sur Trustpilot · les lire tous →</span></a>
+</div>
+</section>
+
+<!-- ============ 3. PREUVE ============ -->
+<section class="section" id="numbers">
+<div class="wrap">
+<div class="stats">
+<div class="stat rv-in"><div class="num"><span data-count="500">500</span><sup>+</sup></div><div class="l">Montages livrés</div></div>
+<div class="stat rv-in"><div class="num"><span data-count="80">80</span><sup>+</sup></div><div class="l">Créateurs, studios et agences</div></div>
+<div class="stat rv-in"><div class="num"><span data-count="25">25</span><sup>M+</sup></div><div class="l">Vues générées</div></div>
+<div class="stat rv-in"><div class="num"><span data-count="98">98</span><sup>%</sup></div><div class="l">Clients qui reviennent</div></div>
+</div>
+</div>
+</section>
+
+<!-- ============ 4. CE QU'ON LIVRE ============ -->
+<section class="section" id="what" style="padding-top:0">
+<div class="wrap">
+<div class="shead">
+<div><span class="kick">Ce que vous recevez</span><h2 class="disp h2">Tout ce qui sort <span class="ac">d’un seul tournage.</span></h2></div>
+<p class="lead">Vous déposez les rushes une fois. On en fait toute la semaine, dans votre style, prête à programmer.</p>
+</div>
+<div class="lp-grid">
+<div class="lp-card rv-in"><span class="mono">01 · Long format</span><h4>La vidéo</h4><p>Multicam synchronisé, silences et hésitations coupés, audio nettoyé et mixé, étalonnage, votre intro et vos synthés à vos couleurs.</p></div>
+<div class="lp-card rv-in"><span class="mono">02 · Format court</span><h4>Les extraits</h4><p>Les moments les plus forts, accrochés dès la première seconde, sous-titres animés, 9:16 natif pour Reels, Shorts et TikTok.</p></div>
+<div class="lp-card rv-in"><span class="mono">03 · Finitions</span><h4>Le pack</h4><p>Cold open ou bande-annonce, miniature, chapitres, outro et appel à l’action. Livré nommé et rangé, prêt à mettre en ligne.</p></div>
+<div class="lp-card rv-in"><span class="mono">04 · L’équipe</span><h4>Un monteur attitré</h4><p>Un monteur senior qui apprend votre style, et un contrôle qualité avant que vous ne voyiez le fichier. Plus de nouveau freelance à briefer chaque mois.</p></div>
+</div>
+</div>
+</section>
+
+<!-- ============ 5. PROCESS ============ -->
+<section class="section" id="how" style="padding-top:0">
+<div class="wrap lp-two">
+<div>
+<span class="kick">Le déroulé</span>
+<h2 class="disp h2">Vous tournez. <span class="ac">On s’occupe du reste.</span></h2>
+<p class="lead">Trois étapes, et vous n’ouvrez plus votre logiciel de montage.</p>
+</div>
+<div class="pts">
+<div class="pt rv-in"><span class="mono">Jour 0</span><div><b>Déposez les fichiers</b><span>Drive, Dropbox, WeTransfer ou votre espace de dépôt DS. Téléphone, deux caméras ou plateau complet.</span></div></div>
+<div class="pt rv-in"><span class="mono">Une fois</span><div><b>Montrez-nous une vidéo que vous aimez</b><span>La vôtre ou celle d’un autre. On reproduit ce style et on le garde en fiche : vous ne le briefez jamais deux fois.</span></div></div>
+<div class="pt rv-in"><span class="mono">Express</span><div><b>Vous recevez la semaine</b><span>La vidéo et les extraits, un aller-retour de retours inclus. Vous commentez sur le timecode, on corrige, vous publiez.</span></div></div>
+</div>
+</div>
+</section>
+
+<!-- ============ PREUVE 3 : un vrai studio, de vraies personnes ============ -->
+<section class="section" id="studio" style="padding-top:0">
+<div class="wrap lp-two">
+<div>
+<span class="kick">Bali → partout</span>
+<h2 class="disp h2">Un vrai studio. <span class="ac">Pas un freelance qui disparaît.</span></h2>
+<p class="lead">L’équipe travaille sur place, au CoNest à Canggu, à Bali : 6 à 7 heures d’avance sur Paris. Vous déposez le soir, le montage avance pendant votre nuit.</p>
+<div class="faces">
+  <img src="../../ds-media/team2/sajid.jpg" alt="">
+  <img src="../../ds-media/team2/candice-c.jpg" alt="">
+  <img src="../../ds-media/team2/ariel.jpg" alt="">
+  <img src="../../ds-media/team2/putu.jpg" alt="">
+  <img src="../../ds-media/team2/anya.jpg" alt="">
+  <img src="../../ds-media/team2/joshua.jpg" alt="">
+  <img src="../../ds-media/team2/raffi.jpg" alt="">
+  <span>21+ monteurs, une équipe qualité et un interlocuteur francophone à Paris.</span>
+</div>
+</div>
+<div class="shots">
+  <img src="../../ds-media/space/bureau-editing.jpg" alt="Les postes de montage du studio">
+  <img src="../../ds-media/space/recording.jpg" alt="La salle d’enregistrement">
+  <img src="../../ds-media/office/o2.jpg" alt="Les locaux du studio">
+  <img src="../../ds-media/office/o5.jpg" alt="Les locaux du studio">
+</div>
+</div>
+</section>
+
+<!-- ============ 6. FAQ ============ -->
+<section class="section" id="faq">
+<div class="wrap faq-grid">
+<div><span class="kick">FAQ</span><h2 class="disp h2">Vos <span class="ac">questions.</span></h2><p class="lead">Pour le reste, on répond par e-mail sous 24 h.</p></div>
+<div>
+<div class="fq"><button type="button"><span>Le premier montage est vraiment offert ?</span><span class="pl"></span></button><div class="a"><p>Oui : un montage et un extrait vertical, sans carte bancaire, sans contrat. Envoyez un vrai tournage, pas un fichier de test : on veut que vous compariez notre montage au vôtre.</p></div></div>
+<div class="fq"><button type="button"><span>Combien ça coûte ensuite ?</span><span class="pl"></span></button><div class="a"><p>Le tarif dépend de la durée, du nombre de caméras, du nombre d’extraits et de votre rythme de publication. Vous recevez un devis écrit sous 24 h, et le montage offert passe d’abord : vous décidez avec le résultat sous les yeux.</p></div></div>
+<div class="fq"><button type="button"><span>Express, c’est quel délai ?</span><span class="pl"></span></button><div class="a"><p>On s’engage sur une date de livraison à la commande, et l’équipe travaille 7j/7. Envoyez le vendredi soir, le montage avance pendant le week-end.</p></div></div>
+<div class="fq"><button type="button"><span>Est-ce que ça ressemblera vraiment à ma chaîne ?</span><span class="pl"></span></button><div class="a"><p>C’est tout l’intérêt du montage offert. Vous nous montrez une référence, on reprend le rythme, les sous-titres et l’habillage, et vous nous dites quoi changer. Votre fiche de style est gardée pour tous les montages suivants.</p></div></div>
+<div class="fq"><button type="button"><span>J’ai déjà été déçu par des freelances.</span><span class="pl"></span></button><div class="a"><p>On comprend. Vous avez un monteur senior attitré, adossé à un studio de 21 monteurs, un second regard qualité avant la livraison, et quelqu’un qui vous répond par e-mail depuis Paris : personne ne disparaît en plein projet.</p></div></div>
+<div class="fq"><button type="button"><span>Vos monteurs comprennent le français ?</span><span class="pl"></span></button><div class="a"><p>Oui. L’équipe est bilingue français-anglais, et un interlocuteur francophone suit votre projet.</p></div></div>
+<div class="fq"><button type="button"><span>À qui appartiennent les fichiers ?</span><span class="pl"></span></button><div class="a"><p>À vous, fichiers de projet compris sur demande. Vos rushes sont sur un stockage privé et supprimés dès que vous le demandez. Accord de confidentialité sur demande.</p></div></div>
+</div>
+</div>
+</section>
+
+<!-- ============ 7. FORMULAIRE ============ -->
+<section class="section contact" id="brief">
+<div class="wrap contact-grid">
+<div class="rv-in">
+<span class="kick">Une seule étape</span>
+<h2 class="disp h2">Parlez-nous de <span class="ac">vos vidéos.</span></h2>
+<p class="lead">Deux minutes à remplir. Vous recevez une réponse sous 24 h, avec le lien de dépôt pour votre montage offert.</p>
+<ul class="lp-check">
+<li><span class="tick">✓</span><div><b>Un montage + un extrait, offerts</b>Sans carte bancaire, sans engagement.</div></li>
+<li><span class="tick">✓</span><div><b>Réponse sous 24 h</b>Par une vraie personne, avec une date de livraison.</div></li>
+<li><span class="tick">✓</span><div><b>Vos fichiers restent à vous</b>Stockage privé, supprimés sur demande.</div></li>
+</ul>
+<div class="contact-meta" style="margin-top:28px">
+<div><span class="mono">E-mail</span><a href="mailto:contact@ds-editing.com">contact@ds-editing.com</a></div>
+<div><span class="mono">Studio</span><span>Canggu, Bali · Paris · Miami</span></div>
+</div>
+</div>
+
+<form class="cform rv-in js-lp-form" data-lp="fr-montage-video" novalidate>
+<input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off">
+<div class="cf-row">
+<label><span class="mono">Nom</span><input name="name" class="cf-in" placeholder="Camille Martin" required></label>
+<label><span class="mono">E-mail</span><input name="email" type="email" class="cf-in" placeholder="vous@email.com" required></label>
+</div>
+<div class="cf-row">
+<label><span class="mono">Chaîne / émission / société</span><input name="studio" class="cf-in" placeholder="Lien vers votre chaîne, podcast ou site"></label>
+<label><span class="mono">Téléphone / WhatsApp</span><input name="phone" class="cf-in" placeholder="Facultatif"></label>
+</div>
+<div class="cf-row">
+<label><span class="mono">Ce que vous faites monter</span><span class="cf-sel"><select name="project_type" class="cf-in">
+<option selected>Épisodes de podcast + extraits</option>
+<option>Reels / Shorts / TikTok seulement</option>
+<option>YouTube long format</option>
+<option>Face caméra</option>
+<option>Vidéo d’entreprise</option>
+<option>Publicités / VSL</option>
+<option>Je ne sais pas encore, conseillez-moi</option>
+</select></span></label>
+<label><span class="mono">Votre rythme de publication</span><span class="cf-sel"><select name="volume" class="cf-in">
+<option selected>Chaque semaine</option>
+<option>Deux fois par semaine</option>
+<option>Tous les jours</option>
+<option>Deux fois par mois ou moins</option>
+<option>Je démarre</option>
+</select></span></label>
+</div>
+<label><span class="mono">Vos vidéos, en deux lignes</span><textarea name="message" rows="5" class="cf-in" placeholder="Ce que vous publiez, la durée, qui monte aujourd’hui, et ce que vous ne voulez plus faire vous-même." required></textarea></label>
+<button type="submit" class="btn btn-ac cf-submit"><span class="js-submit-label">Mon 1er montage offert</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button>
+<p class="cf-note">Sans carte bancaire, sans engagement. On répond à chaque demande sérieuse sous 24 h.</p>
+<div class="lp-done js-lp-done" hidden><b>Bien reçu, merci.</b><p>Regardez votre boîte mail : l’équipe vous répond sous 24 h avec le lien de dépôt pour votre montage offert. Si rien n’arrive, écrivez à contact@ds-editing.com.</p></div>
+</form>
+</div>
+</section>
+
+<footer class="wrap">
+<div class="lp-foot">
+<span>© 2026 DS Editing · Canggu, Bali · Tous droits réservés</span>
+<span><a href="../../privacy.html?lang=fr">Confidentialité</a> · <a href="../../conditions.html?lang=fr">Conditions</a> · <a href="#" class="js-cookies">Cookies</a></span>
+</div>
+</footer>
+
+<div class="sticky" id="sticky"><span class="l"><b>1er montage offert</b> · montage + 1 extrait</span><a class="btn btn-ac btn-sm" href="#brief">Mon montage offert</a></div>
+<div id="toast-root"></div>
+
+<script>
+/* Un groupe d'annonces = un grand titre accordé au mot cherché, sur la même page.
+   On lit kw / utm_term / utm_content ; seuls des textes fixes sont affichés, jamais le texte de l'adresse. */
+(function(){
+  try{
+    var q=new URLSearchParams(location.search);
+    var t=[q.get('kw'),q.get('utm_term'),q.get('utm_content')].join(' ').toLowerCase();
+    var V=null;
+    if(/podcast/.test(t)) V=['Montage de podcast.<br><em>Un monteur dédié.</em>','Montage pour podcasteurs & créateurs','Montage de podcast vidéo · DS Editing'];
+    else if(/youtube/.test(t)) V=['Monteur vidéo YouTube.<br><em>Dédié à votre chaîne.</em>','Montage pour YouTubeurs & créateurs','Monteur vidéo YouTube · DS Editing'];
+    else if(/agence|soci[eé]t[eé]|entreprise|service|prestation/.test(t)) V=['Agence de montage vidéo.<br><em>Un monteur dédié.</em>','Montage pour entreprises & créateurs','Agence de montage vidéo · DS Editing'];
+    else if(/freelance|monteur/.test(t)) V=['Votre monteur vidéo dédié.<br><em>Sans la loterie du freelance.</em>','Montage pour créateurs & entreprises','Monteur vidéo dédié · DS Editing'];
+    if(!V) return;
+    var h=document.querySelector('.js-kw-h1'), s=document.querySelector('.js-kw-series');
+    if(h) h.innerHTML=V[0];
+    if(s) s.textContent=V[1];
+    document.title=V[2];
+  }catch(e){}
+})();
+</script>
+<script src="../ds-gads.js"></script>
+<script src="../../js/ds-track.js"></script>
+<script src="../ds-lp.js"></script>
+</body>
+</html>

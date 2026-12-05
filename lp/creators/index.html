@@ -30,6 +30,9 @@ window.DS_POSTHOG={key:"phc_w45PRxEUceX65owmCK38DkQ3y8aRCHigUBKvDfyTAisi",host:"
 body.atv .hero h1{font-size:clamp(36px,4.4vw,70px);line-height:1.03}
 .hero p.lead b{color:#fff}
 .lp-nav .nav-in{justify-content:space-between}
+/* téléphones étroits (360 px et moins) : le bouton du haut ne doit pas dépasser de l'écran */
+@media(max-width:420px){.lp-nav .btn-sm{padding-left:12px;padding-right:12px;font-size:12px;white-space:nowrap}}
+@media(max-width:345px){.lp-nav .btn-sm{display:none}}
 .lp-trust{display:flex;flex-wrap:wrap;gap:10px 26px;align-items:center;justify-content:center;padding:26px 0;border-top:1px solid rgba(255,255,255,.08);border-bottom:1px solid rgba(255,255,255,.08)}
 .lp-trust span{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#9AA3AD}
 .lp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
