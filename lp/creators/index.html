@@ -56,6 +56,10 @@ body.atv .hero h1{font-size:clamp(36px,4.4vw,70px);line-height:1.03}
 .proof-rail.r916{grid-auto-columns:minmax(185px,1fr)}
 .vcard{position:relative;border:1px solid rgba(255,255,255,.12);border-radius:16px;overflow:hidden;aspect-ratio:16/9;background:#0C0E10;cursor:pointer;scroll-snap-align:start;padding:0;margin:0;display:block;width:100%;min-width:0;color:inherit;text-align:left;font:inherit}
 .proof-rail.r916 .vcard{aspect-ratio:9/16}
+.proof-rail.tiers{grid-auto-columns:minmax(165px,220px)}
+@media(max-width:520px){.proof-rail.tiers{grid-auto-columns:42%}}
+.vfig{margin:0;min-width:0;scroll-snap-align:start}
+.vfig .vlab{display:block;margin-top:9px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#F5F5F1}
 .vcard img,.vcard video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .vcard video{z-index:2}
 .vcard .ov{position:absolute;inset:0;z-index:3;display:grid;place-items:center;background:linear-gradient(180deg,rgba(0,0,0,.08),rgba(0,0,0,.5))}
@@ -152,21 +156,14 @@ body.atv .hero h1{font-size:clamp(36px,4.4vw,70px);line-height:1.03}
 <div class="wrap">
 <div class="shead">
 <div><span class="kick">The work</span><h2 class="disp h2">Watch it before <span class="ac">you write to us.</span></h2></div>
-<p class="lead">Sixteen excerpts of real work, in English. Hover to preview, click to watch with sound.</p>
+<p class="lead">Nine excerpts of real work, in English. Hover to preview, click to watch with sound.</p>
 </div>
 
 <h3 class="railh">The clips — 9:16, ready to post</h3>
-<div class="proof-rail r916">
-  <button type="button" class="vcard rv-in" data-video="../../videos/apercus/reels-signature-en-signature-reel-2-1Wqwjv.mp4"><img src="../../videos/apercus/reels-signature-en-signature-reel-2-1Wqwjv.jpg" alt="Signature vertical reel"><span class="ov"><i></i></span><span class="lab">Signature</span></button>
-  <button type="button" class="vcard rv-in" data-video="../../videos/apercus/reels-premium-en-cv-studio-miami-reels-2-1ia8Yt.mp4"><img src="../../videos/apercus/reels-premium-en-cv-studio-miami-reels-2-1ia8Yt.jpg" alt="Premium vertical reel"><span class="ov"><i></i></span><span class="lab">Premium</span></button>
-  <button type="button" class="vcard rv-in" data-video="../../videos/apercus/reels-premium-en-cv-studio-miami-reels-5-1lbWrU.mp4"><img src="../../videos/apercus/reels-premium-en-cv-studio-miami-reels-5-1lbWrU.jpg" alt="Premium vertical reel with captions"><span class="ov"><i></i></span><span class="lab">Captions</span></button>
-  <button type="button" class="vcard rv-in" data-video="../../videos/apercus/reels-signature-en-reels-5-v3-1HPqkB.mp4"><img src="../../videos/apercus/reels-signature-en-reels-5-v3-1HPqkB.jpg" alt="Signature reel with motion graphics"><span class="ov"><i></i></span><span class="lab">Motion</span></button>
-  <button type="button" class="vcard rv-in" data-video="../../videos/apercus/reels-premium-en-shub-reel-4-1QNDsM.mp4"><img src="../../videos/apercus/reels-premium-en-shub-reel-4-1QNDsM.jpg" alt="Premium reel cut from an episode"><span class="ov"><i></i></span><span class="lab">From an episode</span></button>
-  <button type="button" class="vcard rv-in" data-video="../../videos/apercus/reels-signature-en-eleve-pod-eps-1-reels-1-1GpUlB.mp4"><img src="../../videos/apercus/reels-signature-en-eleve-pod-eps-1-reels-1-1GpUlB.jpg" alt="Podcast clip, vertical"><span class="ov"><i></i></span><span class="lab">Podcast clip</span></button>
-  <button type="button" class="vcard rv-in" data-video="../../videos/apercus/reels-standard-en-network-to-your-dream-job-a-fashion-care-1c1dBI.mp4"><img src="../../videos/apercus/reels-standard-en-network-to-your-dream-job-a-fashion-care-1c1dBI.jpg" alt="Standard vertical reel"><span class="ov"><i></i></span><span class="lab">Standard</span></button>
-  <button type="button" class="vcard rv-in" data-video="../../videos/apercus/reels-premium-en-premium-reel-1jjhP8.mp4"><img src="../../videos/apercus/reels-premium-en-premium-reel-1jjhP8.jpg" alt="Premium reel"><span class="ov"><i></i></span><span class="lab">Premium</span></button>
-  <button type="button" class="vcard rv-in" data-video="../../videos/apercus/reels-signature-en-intro-trailer-elevate-vertical-v4-1Hhp3Q.mp4"><img src="../../videos/apercus/reels-signature-en-intro-trailer-elevate-vertical-v4-1Hhp3Q.jpg" alt="Vertical trailer"><span class="ov"><i></i></span><span class="lab">Vertical trailer</span></button>
-  <button type="button" class="vcard rv-in" data-video="../../videos/apercus/vsl-standard-en-vsl-1Er-w5.mp4"><img src="../../videos/apercus/vsl-standard-en-vsl-1Er-w5.jpg" alt="Vertical sales video"><span class="ov"><i></i></span><span class="lab">Vertical VSL</span></button>
+<div class="proof-rail r916 tiers">
+  <figure class="vfig rv-in"><button type="button" class="vcard" data-nohover data-video="../../videos/apercus/reels-standard-en-tmm-minerva-reel-01.mp4"><img src="../../videos/apercus/reels-standard-en-tmm-minerva-reel-01.jpg" alt="Standard vertical reel"><span class="ov"><i></i></span></button><figcaption class="vlab">Standard</figcaption></figure>
+  <figure class="vfig rv-in"><button type="button" class="vcard" data-nohover data-video="../../videos/apercus/reels-premium-en-tmm-daniel-reel-01.mp4"><img src="../../videos/apercus/reels-premium-en-tmm-daniel-reel-01.jpg" alt="Premium vertical reel"><span class="ov"><i></i></span></button><figcaption class="vlab">Premium</figcaption></figure>
+  <figure class="vfig rv-in"><button type="button" class="vcard" data-video="../../videos/apercus/reels-signature-en-tmm-forrest-short-01.mp4"><img src="../../videos/apercus/reels-signature-en-tmm-forrest-short-01.jpg" alt="Signature vertical reel"><span class="ov"><i></i></span></button><figcaption class="vlab">Signature</figcaption></figure>
 </div>
 
 <h3 class="railh">The long-form</h3>
