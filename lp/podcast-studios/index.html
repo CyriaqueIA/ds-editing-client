@@ -348,8 +348,8 @@ body.atv .hero h1{font-size:clamp(36px,4.4vw,70px);line-height:1.03}
 <div class="wrap contact-grid">
 <div class="rv-in">
 <span class="kick">One step</span>
-<h2 class="disp h2">Tell us about <span class="ac">your show.</span></h2>
-<p class="lead">Fill this in and we come back within 24 hours with the plan for your free edit. If you'd rather talk first, say so in the brief and we'll send times.</p>
+<h2 class="disp h2">Drop your video. <span class="ac">We edit it free.</span></h2>
+<p class="lead">Drop your footage in the box, or send the form without it: the video is optional. A human replies within 24 hours, 7 days a week. If you'd rather talk first, say so in the note and we'll send times.</p>
 <ul class="lp-check">
 <li><span class="tick">✓</span><div><b>First episode edited free</b>No card, no commitment.</div></li>
 <li><span class="tick">✓</span><div><b>Reply within 24 hours</b>From a human, with a delivery date.</div></li>
@@ -361,39 +361,8 @@ body.atv .hero h1{font-size:clamp(36px,4.4vw,70px);line-height:1.03}
 </div>
 </div>
 
-<form class="cform rv-in js-lp-form" data-lp="studios" novalidate>
-<input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off">
-<div class="cf-row">
-<label><span class="mono">Name</span><input name="name" class="cf-in" placeholder="Jane Doe" required></label>
-<label><span class="mono">Work email</span><input name="email" type="email" class="cf-in" placeholder="you@yourstudio.com" required></label>
-</div>
-<div class="cf-row">
-<label><span class="mono">Studio</span><input name="studio" class="cf-in" placeholder="Your studio" required></label>
-<label><span class="mono">Phone / WhatsApp</span><input name="phone" class="cf-in" placeholder="Optional"></label>
-</div>
-<div class="cf-row">
-<label><span class="mono">What you need edited</span><span class="cf-sel"><select name="project_type" class="cf-in">
-<option selected>Podcast / Interview (multicam)</option>
-<option>Podcast / Interview (single cam)</option>
-<option>Reels &amp; Shorts from episodes</option>
-<option>YouTube long-form</option>
-<option>Ads / VSL</option>
-<option>Motion graphics &amp; color only</option>
-<option>A mix of the above</option>
-</select></span></label>
-<label><span class="mono">Episodes per month</span><span class="cf-sel"><select name="volume" class="cf-in">
-<option selected>1 to 4</option>
-<option>5 to 10</option>
-<option>11 to 20</option>
-<option>20+</option>
-<option>Not sure yet</option>
-</select></span></label>
-</div>
-<label><span class="mono">Your show, in two lines</span><textarea name="message" rows="5" class="cf-in" placeholder="Format, runtime, how many cameras, what your clients ask for, and what's slowing you down today." required></textarea></label>
-<button type="submit" class="btn btn-ac cf-submit"><span class="js-submit-label">Get my first edit free</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button>
-<p class="cf-note">No card, no commitment. We reply to every serious inquiry within 24 hours.</p>
-<div class="lp-done js-lp-done" hidden><b>Got it — thank you.</b><p>Check your inbox: you'll hear from the Paris or Miami team within 24 hours with the upload link for your free edit. If nothing arrives, write to contact@ds-editing.com.</p></div>
-</form>
+<!-- dépôt de la vidéo pour le montage offert (js/ds-essai.js, 10/12/2026) : remplace l'ancien formulaire -->
+<div class="rv-in" data-ds-essai data-skin="page" data-page="studios"></div>
 </div>
 </section>
 
@@ -410,5 +379,6 @@ body.atv .hero h1{font-size:clamp(36px,4.4vw,70px);line-height:1.03}
 <script src="../ds-gads.js"></script>
 <script src="../../js/ds-track.js"></script>
 <script src="../ds-lp.js"></script>
+<script src="../../js/ds-essai.js" defer></script>
 </body>
 </html>

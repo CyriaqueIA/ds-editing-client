@@ -58,6 +58,10 @@ body.atv .hero h1{font-size:clamp(36px,4.4vw,70px);line-height:1.03}
 .proof-rail.r916{grid-auto-columns:minmax(185px,1fr)}
 .vcard{position:relative;border:1px solid rgba(255,255,255,.12);border-radius:16px;overflow:hidden;aspect-ratio:16/9;background:#0C0E10;cursor:pointer;scroll-snap-align:start;padding:0;margin:0;display:block;width:100%;min-width:0;color:inherit;text-align:left;font:inherit}
 .proof-rail.r916 .vcard{aspect-ratio:9/16}
+.proof-rail.tiers{grid-auto-columns:minmax(165px,220px)}
+@media(max-width:520px){.proof-rail.tiers{grid-auto-columns:42%}}
+.vfig{margin:0;min-width:0;scroll-snap-align:start}
+.vfig .vlab{display:block;margin-top:9px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#F5F5F1}
 .vcard img,.vcard video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .vcard video{z-index:2}
 .vcard .ov{position:absolute;inset:0;z-index:3;display:grid;place-items:center;background:linear-gradient(180deg,rgba(0,0,0,.08),rgba(0,0,0,.5))}
@@ -425,8 +429,8 @@ body.atv .hero h1{font-size:clamp(36px,4.4vw,70px);line-height:1.03}
 <div class="wrap contact-grid">
 <div class="rv-in">
 <span class="kick">One step</span>
-<h2 class="disp h2">Tell us about <span class="ac">your show.</span></h2>
-<p class="lead">Two minutes to fill in, and you get an answer within 24 hours with the upload link for your free edit.</p>
+<h2 class="disp h2">Drop your video. <span class="ac">We edit it free.</span></h2>
+<p class="lead">Drop your footage in the box, or send the form without it: the video is optional. A human replies within 24 hours, 7 days a week.</p>
 <ul class="lp-check">
 <li><span class="tick">✓</span><div><b>One episode + one clip, free</b>No card, no commitment.</div></li>
 <li><span class="tick">✓</span><div><b>Reply within 24 hours</b>From a human, with a delivery date.</div></li>
@@ -438,38 +442,8 @@ body.atv .hero h1{font-size:clamp(36px,4.4vw,70px);line-height:1.03}
 </div>
 </div>
 
-<form class="cform rv-in js-lp-form" data-lp="seo-podcast-editing-services" data-origin="SITE" novalidate>
-<input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off">
-<div class="cf-row">
-<label><span class="mono">Name</span><input name="name" class="cf-in" placeholder="Jane Doe" required></label>
-<label><span class="mono">Email</span><input name="email" type="email" class="cf-in" placeholder="you@email.com" required></label>
-</div>
-<div class="cf-row">
-<label><span class="mono">Channel / show</span><input name="studio" class="cf-in" placeholder="Link to your channel or podcast"></label>
-<label><span class="mono">Phone / WhatsApp</span><input name="phone" class="cf-in" placeholder="Optional"></label>
-</div>
-<div class="cf-row">
-<label><span class="mono">What you need edited</span><span class="cf-sel"><select name="project_type" class="cf-in">
-<option selected>Podcast episodes + clips</option>
-<option>Reels / Shorts / TikTok only</option>
-<option>YouTube long-form</option>
-<option>Talking head / face cam</option>
-<option>Ads / VSL</option>
-<option>Not sure — tell me what fits</option>
-</select></span></label>
-<label><span class="mono">How often you publish</span><span class="cf-sel"><select name="volume" class="cf-in">
-<option selected>Weekly</option>
-<option>Twice a week</option>
-<option>Daily</option>
-<option>Twice a month or less</option>
-<option>Starting from scratch</option>
-</select></span></label>
-</div>
-<label><span class="mono">Your content, in two lines</span><textarea name="message" rows="5" class="cf-in" placeholder="What you publish, how long it runs, who edits it today, and what you want to stop doing yourself." required></textarea></label>
-<button type="submit" class="btn btn-ac cf-submit"><span class="js-submit-label">Get my first edit free</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button>
-<p class="cf-note">No card, no commitment. We reply to every serious inquiry within 24 hours.</p>
-<div class="lp-done js-lp-done" hidden><b>Got it — thank you.</b><p>Check your inbox: you'll hear from the Paris or Miami team within 24 hours with the upload link for your free edit. If nothing arrives, write to contact@ds-editing.com.</p></div>
-</form>
+<!-- dépôt de la vidéo pour le montage offert (js/ds-essai.js, 10/12/2026) : remplace l'ancien formulaire -->
+<div class="rv-in" data-ds-essai data-skin="page" data-page="seo-podcast-editing-services"></div>
 </div>
 </section>
 </main>
@@ -486,5 +460,6 @@ body.atv .hero h1{font-size:clamp(36px,4.4vw,70px);line-height:1.03}
 
 <script src="/js/ds-track.js"></script>
 <script src="/js/ds-page.js"></script>
+<script src="/js/ds-essai.js" defer></script>
 </body>
 </html>

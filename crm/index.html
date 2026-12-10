@@ -770,7 +770,11 @@ function tiles(k, big) {
 }
 function queue() {
   const me = S.me, pin = (a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0);
-  const mine = S.deals.filter((d) => (PROSPECTING.includes(d.stage) && d.owner_id === me.user_id) || (me.role === "admin" && CLOSING.includes(d.stage)));
+  // Essai offert (10/12/2026) : la fiche créée par le bloc de dépôt du site est au nom du sales qui a envoyé la page, déjà en « test_en_cours » :
+  // elle doit apparaître dans SA journée tant que la prochaine action est l'appel d'essai (le reste de la phase de closing reste à l'admin).
+  const ESSAI_ACTION = /^(Essai offert|Free trial edit)/;
+  const mine = S.deals.filter((d) => (PROSPECTING.includes(d.stage) && d.owner_id === me.user_id) || (me.role === "admin" && CLOSING.includes(d.stage))
+    || (me.role !== "admin" && d.owner_id === me.user_id && CLOSING.includes(d.stage) && ESSAI_ACTION.test(d.next_action || "")));
   const byDate = (a, b) => pin(a, b) || a.next_action_at.localeCompare(b.next_action_at) || a.company.name.localeCompare(b.company.name);
   return [
     ["late", T("En retard", "Overdue"), mine.filter((d) => d.next_action_at && dayDiff(d.next_action_at) < 0).sort(byDate)],

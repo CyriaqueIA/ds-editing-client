@@ -339,8 +339,8 @@ body.atv .hero h1{font-size:clamp(36px,4.4vw,70px);line-height:1.03}
 <div class="wrap contact-grid">
 <div class="rv-in">
 <span class="kick">Une seule étape</span>
-<h2 class="disp h2">Parlez-nous de <span class="ac">vos vidéos.</span></h2>
-<p class="lead">Deux minutes à remplir. Vous recevez une réponse sous 24 h, avec le lien de dépôt pour votre montage offert.</p>
+<h2 class="disp h2">Déposez votre vidéo. <span class="ac">Le montage est offert.</span></h2>
+<p class="lead">Glissez votre vidéo dans le cadre, ou envoyez le formulaire sans elle : la vidéo est facultative. Une vraie personne vous répond sous 24 h, du lundi au dimanche.</p>
 <ul class="lp-check">
 <li><span class="tick">✓</span><div><b>Un montage + un extrait, offerts</b>Sans carte bancaire, sans engagement.</div></li>
 <li><span class="tick">✓</span><div><b>Réponse sous 24 h</b>Par une vraie personne, avec une date de livraison.</div></li>
@@ -352,39 +352,8 @@ body.atv .hero h1{font-size:clamp(36px,4.4vw,70px);line-height:1.03}
 </div>
 </div>
 
-<form class="cform rv-in js-lp-form" data-lp="fr-montage-video" novalidate>
-<input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off">
-<div class="cf-row">
-<label><span class="mono">Nom</span><input name="name" class="cf-in" placeholder="Camille Martin" required></label>
-<label><span class="mono">E-mail</span><input name="email" type="email" class="cf-in" placeholder="vous@email.com" required></label>
-</div>
-<div class="cf-row">
-<label><span class="mono">Chaîne / émission / société</span><input name="studio" class="cf-in" placeholder="Lien vers votre chaîne, podcast ou site"></label>
-<label><span class="mono">Téléphone / WhatsApp</span><input name="phone" class="cf-in" placeholder="Facultatif"></label>
-</div>
-<div class="cf-row">
-<label><span class="mono">Ce que vous faites monter</span><span class="cf-sel"><select name="project_type" class="cf-in">
-<option selected>Épisodes de podcast + extraits</option>
-<option>Reels / Shorts / TikTok seulement</option>
-<option>YouTube long format</option>
-<option>Face caméra</option>
-<option>Vidéo d’entreprise</option>
-<option>Publicités / VSL</option>
-<option>Je ne sais pas encore, conseillez-moi</option>
-</select></span></label>
-<label><span class="mono">Votre rythme de publication</span><span class="cf-sel"><select name="volume" class="cf-in">
-<option selected>Chaque semaine</option>
-<option>Deux fois par semaine</option>
-<option>Tous les jours</option>
-<option>Deux fois par mois ou moins</option>
-<option>Je démarre</option>
-</select></span></label>
-</div>
-<label><span class="mono">Vos vidéos, en deux lignes</span><textarea name="message" rows="5" class="cf-in" placeholder="Ce que vous publiez, la durée, qui monte aujourd’hui, et ce que vous ne voulez plus faire vous-même." required></textarea></label>
-<button type="submit" class="btn btn-ac cf-submit"><span class="js-submit-label">Mon 1er montage offert</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button>
-<p class="cf-note">Sans carte bancaire, sans engagement. On répond à chaque demande sérieuse sous 24 h.</p>
-<div class="lp-done js-lp-done" hidden><b>Bien reçu, merci.</b><p>Regardez votre boîte mail : l’équipe vous répond sous 24 h avec le lien de dépôt pour votre montage offert. Si rien n’arrive, écrivez à contact@ds-editing.com.</p></div>
-</form>
+<!-- dépôt de la vidéo pour le montage offert (js/ds-essai.js, 10/12/2026) : remplace l'ancien formulaire -->
+<div class="rv-in" data-ds-essai data-skin="page" data-page="fr-montage-video"></div>
 </div>
 </section>
 
@@ -421,5 +390,6 @@ body.atv .hero h1{font-size:clamp(36px,4.4vw,70px);line-height:1.03}
 <script src="../ds-gads.js"></script>
 <script src="../../js/ds-track.js"></script>
 <script src="../ds-lp.js"></script>
+<script src="../../js/ds-essai.js" defer></script>
 </body>
 </html>

@@ -64,6 +64,7 @@
     .viewsw button:focus-visible{outline:2px solid rgba(220,227,234,.6);outline-offset:2px}
     .viewsw .n{display:inline-block;margin-left:2px;font-variant-numeric:tabular-nums}
     @media (max-width:520px){.viewsw{display:flex;width:100%}.viewsw button{flex:1 1 0;padding:9px 8px;font-size:12.5px}}
+    .demotag.essaitag{color:#0A0B0D;background:#F5F5F1;border-color:#F5F5F1}
     .demotag{display:inline-block;margin-left:6px;vertical-align:middle;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:2px 8px;color:var(--accent2);border:1px solid rgba(185,201,218,.45);background:rgba(185,201,218,.1)}
     body.tv .viewsw{display:none}
     /* ---- barre des monteurs ---- */
@@ -1060,6 +1061,8 @@ const open = (j) => !isDone(j);
 /* Démo de prospection (17/11) : jobs.source = 'prospection'. Les RPC « lien » (team_jobs) ne renvoient pas `source` (liste blanche _team_job_keys) :
    repli sur client_slug, puis sur le nom du client « Prospection » (studio interne, toujours renvoyé). Aucun changement SQL. */
 const isDemo = (j) => j.source === "prospection" || j.client_slug === "prospection" || String(j.client_name || "").trim().toLowerCase() === "prospection";
+// Essai offert (10/12/2026) : travail gratuit pour un prospect, créé par le moteur (source « essai », studio interne « essais-offerts »). Il reste dans la vue des commandes, avec une pastille.
+const isEssai = (j) => j.source === "essai" || j.client_slug === "essais-offerts";
 const inView = (list) => list.filter((j) => isDemo(j) === (view === "demos"));
 const byEditor = (list) => inView(edFilter ? list.filter((j) => (j.editor_ids || []).includes(edFilter)) : list);
 function renderViewSw() {
@@ -1227,7 +1230,7 @@ function renderBoard() {
     const teamDate = j.delivery_date && j.delivery_date !== j.requested_deadline ? `<div class="team">${t("team")} : ${fmtD(j.delivery_date)}</div>` : "";
     return head + `<div class="job ${c}${na ? " na" : ""}${isAsm(j) && isAdmin() ? " asm" : ""}${openIds.has(j.id) ? " open" : ""}${(flashUntil.get(j.id) || 0) > now ? " flash" : ""}" data-id="${j.id}">
       <div class="tok">${esc(j.token)}<small>${t("received")} ${fmtDT(j.created_at)}</small></div>
-      <div class="c"><b>${esc(j.client_name)}${isDemo(j) ? `<span class="demotag">${t("vw").tag}</span>` : ""}${isAsm(j) && isAdmin() ? `<span class="asmtag">${t("parts").asmTag}</span>` : ""}</b><em>${esc(j.project)}</em><span>${esc(j.work_to_do || "")}</span></div>
+      <div class="c"><b>${esc(j.client_name)}${isDemo(j) ? `<span class="demotag">${t("vw").tag}</span>` : ""}${isEssai(j) ? `<span class="demotag essaitag">ESSAI</span>` : ""}${isAsm(j) && isAdmin() ? `<span class="asmtag">${t("parts").asmTag}</span>` : ""}</b><em>${esc(j.project)}</em><span>${esc(j.work_to_do || "")}</span></div>
       <div class="edcell"><div class="eds ${isAdmin() && !multi ? "can" : ""}" data-eds="${j.id}">${edCell}</div></div>
       <div class="due ${c}"><div class="k">${t("wanted")}</div><div class="dt">${j.requested_deadline ? fmtD(j.requested_deadline) : (j.delivery_date ? fmtD(j.delivery_date) : fmtD(target(j)) + " *")}</div><div class="cd" data-cd="${j.id}">${countdown(remaining(j), isDone(j))}</div>${teamDate}</div>
       <div class="steps">
