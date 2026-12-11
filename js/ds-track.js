@@ -76,10 +76,10 @@
 
   /* ---------- bannière cookies ---------- */
   var TXT = {
-    en: { t: 'We use cookies to understand how our site is used and to improve it: visit statistics and session recordings (anything you type is masked).', ok: 'Accept', no: 'Refuse', pol: 'Privacy policy' },
-    fr: { t: 'Nous utilisons des cookies pour comprendre l’usage du site et l’améliorer : statistiques de visite et enregistrement des sessions (ce que vous tapez est masqué).', ok: 'Accepter', no: 'Refuser', pol: 'Politique de confidentialité' },
-    nl: { t: 'We gebruiken cookies om te begrijpen hoe onze site wordt gebruikt en om hem te verbeteren: bezoekstatistieken en sessie-opnames (wat je typt wordt afgeschermd).', ok: 'Accepteren', no: 'Weigeren', pol: 'Privacybeleid' },
-    da: { t: 'Vi bruger cookies til at forstå, hvordan siden bruges, og til at forbedre den: besøgsstatistik og optagelse af sessioner (det, du skriver, skjules).', ok: 'Accepter', no: 'Afvis', pol: 'Privatlivspolitik' }
+    en: { t: 'We use cookies for visit statistics, session recordings (anything you type is masked) and to measure our ads (Google Ads).', ok: 'Accept', no: 'Refuse', pol: 'Privacy policy' },
+    fr: { t: 'Nous utilisons des cookies pour les statistiques de visite, l’enregistrement des sessions (ce que vous tapez est masqué) et la mesure de nos publicités (Google Ads).', ok: 'Accepter', no: 'Refuser', pol: 'Politique de confidentialité' },
+    nl: { t: 'We gebruiken cookies voor bezoekstatistieken, sessie-opnames (wat je typt wordt afgeschermd) en om onze advertenties te meten (Google Ads).', ok: 'Accepteren', no: 'Weigeren', pol: 'Privacybeleid' },
+    da: { t: 'Vi bruger cookies til besøgsstatistik, optagelse af sessioner (det, du skriver, skjules) og til at måle vores annoncer (Google Ads).', ok: 'Accepter', no: 'Afvis', pol: 'Privatlivspolitik' }
   };
   var bar = null;
   function paintBar() {

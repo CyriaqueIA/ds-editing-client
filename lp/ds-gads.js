@@ -16,8 +16,10 @@
 
    Vie privée : mode de consentement (Consent Mode v2) branché sur la bannière
    cookies maison (localStorage ds_consent, voir js/ds-track.js).
-   Par défaut tout est refusé ; « Accepter » passe les signaux publicitaires à
-   « granted ». Les conversions refusées sont quand même comptées par Google en
+   Toujours, avant le tag : « default » = tout refusé. Puis « update » seulement :
+   accord déjà donné (visite précédente) → « update » accordé tout de suite ;
+   « Accepter » → « update » accordé ; « Refuser », même après « Accepter » →
+   « update » refusé (corrigé le 11/12 : avant, un « default » ignoré par Google). Les conversions refusées sont quand même comptées par Google en
    modélisation, et le mail du lead contient de toute façon le mot-clé.
    ============================================================ */
 window.DS_GADS = {
@@ -35,15 +37,12 @@ window.DS_GADS = {
 
   var consent = function () { try { return localStorage.getItem('ds_consent') === 'yes'; } catch (e) { return false; } };
 
-  function pushConsent(granted) {
-    gtag('consent', granted ? 'update' : 'default', {
-      ad_storage: granted ? 'granted' : 'denied',
-      ad_user_data: granted ? 'granted' : 'denied',
-      ad_personalization: granted ? 'granted' : 'denied',
-      analytics_storage: granted ? 'granted' : 'denied',
-      wait_for_update: 500
-    });
+  function signals(granted) {
+    var v = granted ? 'granted' : 'denied';
+    return { ad_storage: v, ad_user_data: v, ad_personalization: v, analytics_storage: v };
   }
+  /* changement de choix : toujours un « update » (un 2e « default » est ignoré par Google) */
+  function pushConsent(granted) { gtag('consent', 'update', signals(granted)); }
 
   if (!C.id) {
     /* Tag non configuré : on expose quand même l'API pour que les pages ne plantent pas. */
@@ -51,7 +50,10 @@ window.DS_GADS = {
     return;
   }
 
-  pushConsent(consent());
+  /* 1. avant tout : tout refusé ; 2. accord déjà donné : « update » accordé, avant le chargement du tag et sa configuration */
+  var d = signals(false); d.wait_for_update = 500;
+  gtag('consent', 'default', d);
+  if (consent()) pushConsent(true);
 
   var s = document.createElement('script');
   s.async = true;
