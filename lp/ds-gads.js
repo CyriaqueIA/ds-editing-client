@@ -72,6 +72,14 @@ window.DS_GADS = {
     consent: pushConsent,
     lead: function (extra) {
       if (!C.lead) return;
+      /* Conversions avancées (activées dans Google Ads le 05/12) : e-mail et téléphone du formulaire, normalisés ici et hachés
+         par le tag Google avant l'envoi. Utilisés par Google seulement si ad_user_data est « granted » (bannière acceptée). */
+      try {
+        var ud = {}, em = extra && String(extra.email || '').trim().toLowerCase(), ph = extra && String(extra.phone || '').replace(/[\s().-]/g, '');
+        if (em && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) ud.email = em;
+        if (ph && /^\+[1-9][0-9]{7,14}$/.test(ph)) ud.phone_number = ph;   // format E.164 seulement (sinon Google l'ignore)
+        if (ud.email || ud.phone_number) gtag('set', 'user_data', ud);
+      } catch (e) {}
       var p = { send_to: C.id + '/' + C.lead, value: 1.0, currency: 'EUR' };
       if (extra && extra.page) p.page = extra.page;
       gtag('event', 'conversion', p);

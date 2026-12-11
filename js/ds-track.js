@@ -9,6 +9,14 @@
    - Équipe exclue : ?team=1 (ou une connexion au CRM) pose localStorage ds_team ; ?team=0 l'enlève.
    - PostHog : window.DS_POSTHOG.key dans index.html (vide = pas de vidéo).
    Lecture : ds-editing.com/crm/ → onglet « Visits » (Cyriaque, Sajid).
+   - Parcours Google Ads (11/12/2026, base : parcours_google_ads_v1.sql) :
+     · clic pub (gclid / gbraid / wbraid / utm_medium=cpc) : la visite est enregistrée dès 5 s (l'alerte Telegram attend 20 s, en base) ;
+     · paramètres du clic (mot-clé kw, correspondance mt, appareil dev, réseau net, emplacement plc, utm_*) gardés dans sessionStorage ds_click
+       (même clé que lp/ds-lp.js) et envoyés avec la visite ;
+     · frise de la session (sessionStorage ds_events) : pages, vidéos lancées, formulaire commencé, dépôt de fichier, demande envoyée, abandon.
+       Pas de texte saisi, pas de nom de fichier : seulement des étiquettes (chemin de page, titre de vidéo, nom du champ) ;
+     · défilement maximal (%) et durée cumulée sur toutes les pages de la session ;
+     · dsTrack.event(k, l) et dsTrack.sync() (promesse : la visite est à jour en base avant l'envoi d'une demande, js/ds-essai.js).
    ============================================================ */
 (function () {
   'use strict';
@@ -50,6 +58,20 @@
     return s;
   }
   var SRC = source();
+
+  /* clic publicitaire : mêmes clés et même stockage que lp/ds-lp.js (sessionStorage ds_click), lu ici parce que ce fichier se charge avant */
+  var AD_KEYS = ['gclid', 'gbraid', 'wbraid', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'kw', 'mt', 'net', 'dev', 'plc'];
+  function adClick() {
+    var saved = {};
+    try { saved = JSON.parse(get('sessionStorage', 'ds_click') || '{}') || {}; } catch (e) { saved = {}; }
+    var q = new URLSearchParams(location.search), fresh = false;
+    AD_KEYS.forEach(function (k) { var v = q.get(k); if (v) { saved[k] = v.slice(0, 200); fresh = true; } });
+    if (fresh) { saved.landed_at = new Date().toISOString(); saved.landing = location.pathname; put('sessionStorage', 'ds_click', JSON.stringify(saved)); }
+    return saved;
+  }
+  var AD = adClick();
+  var IS_AD = !!(AD.gclid || AD.gbraid || AD.wbraid || /^(cpc|ppc|paid)/i.test(AD.utm_medium || ''));
+  if (IS_AD) START_AFTER = 5;   // un visiteur payé qui repart vite reste visible (l'alerte Telegram, elle, attend 20 s)
 
   /* ---------- bannière cookies ---------- */
   var TXT = {
@@ -112,12 +134,30 @@
   var started = get('sessionStorage', 'ds_visit_started') === '1';
   var visible = 0, last = Date.now(), sections = [], clicks = [], clickCount = 0, formStarted = false, dirty = false, lastFlush = START_AFTER;
   try { sections = JSON.parse(get('sessionStorage', 'ds_sections') || '[]'); } catch (e) {}
+  /* durée cumulée des pages précédentes de la session (avant : seule la page la plus longue comptait) */
+  var base = Math.max(0, parseInt(get('sessionStorage', 'ds_dur') || '0', 10) || 0);
+  var total = function () { return base + visible; };
+  /* frise de la session : [{t: secondes depuis l'arrivée, k: type, l: étiquette, d?: secondes regardées}] */
+  var T0 = parseInt(get('sessionStorage', 'ds_t0') || '', 10); if (!(T0 > 0)) { T0 = Date.now(); put('sessionStorage', 'ds_t0', String(T0)); }
+  var events = []; try { events = JSON.parse(get('sessionStorage', 'ds_events') || '[]') || []; } catch (e) { events = []; }
+  var scrollMax = Math.max(0, parseInt(get('sessionStorage', 'ds_scroll') || '0', 10) || 0);
+  var EV_KINDS = ['page', 'video', 'form', 'upload', 'upload_ok', 'upload_err', 'link', 'submit', 'sent', 'abandon', 'cta'];
+  function ev(k, l, extra) {
+    if (EV_KINDS.indexOf(k) < 0 || events.length >= 120) return null;
+    var e = { t: Math.max(0, Math.round((Date.now() - T0) / 1000)), k: k, l: String(l == null ? '' : l).replace(/\s+/g, ' ').trim().slice(0, 80) };
+    if (extra && extra.d != null) e.d = Math.max(0, Math.round(extra.d));
+    events.push(e); put('sessionStorage', 'ds_events', JSON.stringify(events)); dirty = true;
+    return e;
+  }
+  function saveEvents() { put('sessionStorage', 'ds_events', JSON.stringify(events)); }
   var vid = function () { if (!consent()) return null; var v = get('localStorage', 'ds_vid'); if (!v) { v = rnd(20); put('localStorage', 'ds_vid', v); } return v; };
   var device = function () { var w = Math.min(screen.width, innerWidth); return /Mobi|Android|iPhone/i.test(navigator.userAgent) || w < 700 ? 'mobile' : w < 1100 ? 'tablet' : 'desktop'; };
   var browser = function () { var u = navigator.userAgent; return /Edg\//.test(u) ? 'Edge' : /OPR\//.test(u) ? 'Opera' : /Chrome\//.test(u) ? 'Chrome' : /Firefox\//.test(u) ? 'Firefox' : /Safari\//.test(u) ? 'Safari' : 'Other'; };
   function tick() { var now = Date.now(); if (document.visibilityState === 'visible') visible += (now - last) / 1000; last = now; }
   function payload() {
-    var p = { consent: consent(), lang: lang(), sections: sections.slice(0, 60), duration: Math.round(visible), form_started: formStarted, click_count: clickCount, posthog_session: consent() ? phSession() : null, visitor_id: vid() };
+    var p = { consent: consent(), lang: lang(), sections: sections.slice(0, 60), duration: Math.round(total()), form_started: formStarted, click_count: clickCount, posthog_session: consent() ? phSession() : null, visitor_id: vid(),
+      events: events.slice(0, 120), scroll: scrollMax };
+    if (IS_AD) p.ad = AD;
     if (consent()) p.clicks = clicks.slice(-150);
     return p;
   }
@@ -125,18 +165,54 @@
     started = true; put('sessionStorage', 'ds_visit_started', '1');
     var p = payload(); p.tz = (Intl.DateTimeFormat().resolvedOptions().timeZone || ''); p.device = device(); p.browser = browser();
     p.source = SRC.source; p.medium = SRC.medium; p.campaign = SRC.campaign; p.referrer = SRC.referrer; p.landing = SRC.landing;
-    rpc('site_visit_start', { p_token: TOKEN, p: p }); dirty = false;
+    dirty = false;
+    return rpc('site_visit_start', { p_token: TOKEN, p: p });
   }
-  function flush(keep) { if (!started || !dirty) return; dirty = false; rpc('site_visit_update', { p_token: TOKEN, p: payload() }, keep); }
+  function flush(keep) { if (!started || !dirty) return Promise.resolve(); dirty = false; return rpc('site_visit_update', { p_token: TOKEN, p: payload() }, keep); }
+  function keepDur() { put('sessionStorage', 'ds_dur', String(Math.round(total()))); put('sessionStorage', 'ds_scroll', String(scrollMax)); }
 
   if (!TEAM) {
     setInterval(function () {
       tick();
-      if (!started && visible >= START_AFTER) start();
+      if (!started && total() >= START_AFTER) start();
       else if (started && visible - lastFlush >= EVERY) { lastFlush = visible; dirty = true; flush(); }
     }, 1000);
-    document.addEventListener('visibilitychange', function () { tick(); if (document.visibilityState === 'hidden') { dirty = true; flush(true); } });
-    window.addEventListener('pagehide', function () { tick(); dirty = true; flush(true); });
+    document.addEventListener('visibilitychange', function () { tick(); if (document.visibilityState === 'hidden') { keepDur(); dirty = true; flush(true); } });
+    window.addEventListener('pagehide', function () {
+      tick(); keepDur();
+      /* formulaire commencé puis page quittée sans demande envoyée */
+      if (formStarted && !events.some(function (e) { return e.k === 'sent'; }) && !events.some(function (e) { return e.k === 'abandon' && e.l === location.pathname; })) ev('abandon', location.pathname);
+      dirty = true; flush(true);
+    });
+
+    /* page vue (une ligne par page, pas de doublon au rechargement) */
+    var lastPage = null; for (var i = events.length - 1; i >= 0; i--) { if (events[i].k === 'page') { lastPage = events[i].l; break; } }
+    if (lastPage !== location.pathname) ev('page', location.pathname);
+    /* défilement maximal (en % de la page) */
+    window.addEventListener('scroll', function () {
+      var h = document.documentElement.scrollHeight - innerHeight; if (h <= 0) return;
+      var pct = Math.min(100, Math.round(scrollY / h * 100)); if (pct > scrollMax) { scrollMax = pct; dirty = true; }
+    }, { passive: true });
+    /* vidéos regardées : seulement une vraie lecture (avec le son ou avec les contrôles), pas l'aperçu muet au survol ni la vidéo de fond */
+    var vEv = typeof WeakMap === 'function' ? new WeakMap() : null;
+    function vLabel(v) {
+      var c = v.closest && v.closest('.vcard,.vtest,.vt,figure,article,li');
+      var lab = c && c.querySelector && c.querySelector('.lab,figcaption,.name,b,h3,h4');
+      var img = c && c.querySelector && c.querySelector('img[alt]');
+      var src = (v.currentSrc || v.src || '').split('/').pop().replace(/\.[a-z0-9]+(\?.*)?$/i, '');
+      return (v.getAttribute('aria-label') || v.title || (lab && lab.textContent) || (img && img.alt) || src || 'video').trim();
+    }
+    document.addEventListener('play', function (e) {
+      var v = e.target; if (!v || v.tagName !== 'VIDEO' || (v.muted && !v.controls)) return;
+      if (vEv && vEv.get(v)) return;
+      var x = ev('video', vLabel(v)); if (x && vEv) vEv.set(v, x);
+    }, true);
+    function vStop(e) {
+      var v = e.target; if (!v || v.tagName !== 'VIDEO' || !vEv) return;
+      var x = vEv.get(v); if (!x) return;
+      var d = Math.round(v.currentTime || 0); if (d > (x.d || 0)) { x.d = d; saveEvents(); dirty = true; }
+    }
+    document.addEventListener('pause', vStop, true); document.addEventListener('ended', vStop, true);
 
     /* sections vues */
     if ('IntersectionObserver' in window) {
@@ -151,12 +227,18 @@
     document.addEventListener('click', function (e) {
       var el = e.target.closest('a,button,[data-video],.ep,.js-client,.js-book,label,summary'); if (!el) return;
       clickCount++; dirty = true;
+      /* bouton d'appel à l'action (vers le bloc de demande) : étape du parcours, texte du bouton seulement */
+      if (el.matches('a[href*="#brief"],a[href*="#contact"],.btn-ac') && !el.closest('form,.dse')) ev('cta', (el.innerText || el.getAttribute('aria-label') || '').slice(0, 60));
       if (!consent()) return;
       var l = (el.getAttribute('aria-label') || el.innerText || el.getAttribute('href') || el.className || '').replace(/\s+/g, ' ').trim().slice(0, 70);
       tick(); clicks.push({ t: Math.round(visible), l: l || '(sans texte)' });
     }, true);
     /* formulaire commencé */
-    document.addEventListener('focusin', function (e) { if (!formStarted && e.target.matches && e.target.matches('input,textarea,select')) { formStarted = true; dirty = true; } });
+    document.addEventListener('focusin', function (e) {
+      if (!formStarted && e.target.matches && e.target.matches('input,textarea,select') && !e.target.closest('.ckbar')) {
+        formStarted = true; dirty = true; ev('form', e.target.name || e.target.type || '');
+      }
+    });
 
     loadPosthog();
   }
@@ -165,7 +247,7 @@
 
   window.dsTrack = {
     lead: function (kind, d) {
-      d = d || {}; if (!TEAM && started) { dirty = true; flush(); }
+      d = d || {}; if (!TEAM) ev('sent', kind); if (!TEAM && started) { dirty = true; flush(); }
       var sent = rpc('site_lead_add', { p: { kind: kind, name: d.name || '', email: d.email || '', phone: d.phone || '', studio: d.studio || '', project_type: d.project_type || '', message: d.message || '', lang: lang(), visit_token: TEAM ? null : TOKEN } });
       if (!TEAM && consent() && window.posthog && posthog.identify && d.email) { try { posthog.identify(d.email, { name: d.name || '', studio: d.studio || '' }); } catch (e) {} }
       /* promesse : true si la base a bien enregistré la demande (les pages d'arrivée s'en servent pour confirmer au visiteur) */
@@ -180,6 +262,18 @@
       setTimeout(function () { rpc('site_visit_booked', { p_token: TOKEN, p_email: email || null }); }, started ? 0 : 1500);
       if (consent() && window.posthog && posthog.identify && email) { try { posthog.identify(email); } catch (e) {} }
     },
-    cookies: showBar
+    cookies: showBar,
+    /* étape du parcours (js/ds-essai.js : upload, upload_ok, upload_err, link, submit, sent) */
+    event: function (k, l, extra) { if (TEAM) return; ev(k, l, extra); },
+    /* la visite est créée ou mise à jour en base ; promesse résolue au plus tard après 2,5 s (une demande ne doit jamais attendre plus) */
+    sync: function () {
+      if (TEAM) return Promise.resolve(null);
+      tick(); dirty = true;
+      var p = started ? flush() : start();
+      return Promise.race([Promise.resolve(p).then(function () { return TOKEN; }, function () { return TOKEN; }),
+        new Promise(function (ok) { setTimeout(function () { ok(TOKEN); }, 2500); })]);
+    },
+    token: function () { return TEAM ? null : TOKEN; },
+    click: function () { return AD; }
   };
 })();

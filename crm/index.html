@@ -858,12 +858,14 @@ function vSoon(key) {
 /* ---------- Demandes du site (04/12/2026) ----------
    Les formulaires du site et des pages de pub Google Ads écrivent dans site_leads (js/ds-track.js → site_lead_add).
    Lecture par site_visits_feed(), réservée aux comptes crm_members.sees_visits : l'onglet n'est montré qu'à eux.
-   Lecture seule : rien n'est modifié ici. 30 derniers jours (limite de la fonction en base). */
-const SITE = { state: "idle", leads: [], err: "" };
+   Lecture seule : rien n'est modifié ici. 30 derniers jours (limite de la fonction en base).
+   11/12/2026 : + les demandes de montage offert (js/ds-essai.js, essai_requests) avec le clic pub et le parcours du visiteur
+   (texte construit en base par site_parcours_text, parcours_google_ads_v1.sql). Sans cette migration, data.essais est absent : rien ne change. */
+const SITE = { state: "idle", leads: [], essais: [], err: "" };
 async function loadSite() {
   const { data, error } = await sb.rpc("site_visits_feed", { p_days: 30 });
   if (error) { SITE.state = "err"; SITE.err = error.message || String(error); }
-  else { SITE.state = "ok"; SITE.leads = (data && data.leads) || []; }
+  else { SITE.state = "ok"; SITE.leads = (data && data.leads) || []; SITE.essais = (data && data.essais) || []; }
   if (S.me && S.tab === "site") render();
 }
 function siteOrigin(l) {
@@ -890,20 +892,49 @@ function vSite() {
       msg ? h("div", { class: "muted", style: "white-space:pre-wrap;font-size:13.5px;line-height:1.5;overflow-wrap:anywhere", text: msg }) : null,
     ]);
   };
+  const MT = { e: T("exact", "exact"), p: T("expression", "phrase"), b: T("large", "broad") };
+  const essaiCard = (r) => {
+    const c = r.click || {}, ads = !!(c.gclid || c.kw || c.gbraid || c.wbraid);
+    const deal = r.deal_id ? byId(r.deal_id) : null;
+    return h("div", { class: "box" }, [
+      h("div", { style: "display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between" }, [
+        h("b", { text: r.company || r.name || T("Sans nom", "No name") }),
+        h("span", { style: "display:flex;gap:6px;flex-wrap:wrap" }, [
+          h("span", { class: "pill" + (ads ? " ok" : ""), text: ads ? "GOOGLE ADS" + (c.kw ? " · « " + c.kw + " »" : "") : T("Site · montage offert", "Website · free edit") }),
+          r.country ? h("span", { class: "pill", text: r.country }) : null,
+          r.dup ? h("span", { class: "pill late", text: T("doublon ?", "duplicate?") }) : null,
+        ]),
+      ]),
+      h("div", { class: "muted small", text: [when(r.created_at), T("Montage offert", "Free edit"), r.name, r.page, r.format,
+        r.files ? r.files + T(" fichier(s)", " file(s)") : null, r.links ? r.links + T(" lien(s)", " link(s)") : null,
+        ads && c.mt ? T("correspondance ", "match ") + (MT[c.mt] || c.mt) : null, ads && c.utm_content ? T("groupe ", "ad group ") + c.utm_content : null].filter(Boolean).join(" · ") }),
+      h("div", { style: "display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px" }, [
+        r.email ? h("a", { href: "mailto:" + r.email, text: r.email }) : null,
+        r.phone ? h("a", { href: "tel:" + String(r.phone).replace(/[^+\d]/g, ""), text: r.phone }) : null,
+        deal ? h("a", { href: "#", text: T("Ouvrir la fiche", "Open lead"), onclick: (ev) => { ev.preventDefault(); openFiche(deal.id); } }) : null,
+      ]),
+      r.parcours ? h("details", { open: ads ? true : null }, [
+        h("summary", { class: "muted small", style: "cursor:pointer", text: T("Parcours du visiteur", "Visitor journey") }),
+        h("div", { class: "muted", style: "white-space:pre-wrap;font-size:13px;line-height:1.55;overflow-wrap:anywhere;margin-top:6px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace", text: r.parcours }),
+      ]) : null,
+    ]);
+  };
+  const all = SITE.leads.map((l) => ({ at: l.created_at, el: () => card(l) })).concat(SITE.essais.map((r) => ({ at: r.created_at, el: () => essaiCard(r) })))
+    .sort((a, b) => String(b.at).localeCompare(String(a.at)));
   let body;
   if (SITE.state === "loading" || SITE.state === "idle") body = h("div", { class: "empty", text: T("Chargement des demandes…", "Loading requests…") });
   else if (SITE.state === "err") body = h("div", { class: "empty", text: /not allowed/i.test(SITE.err) ? T("Ce compte ne voit pas les demandes du site.", "This account cannot see website requests.") : T("Chargement impossible : ", "Could not load: ") + SITE.err });
-  else if (!SITE.leads.length) body = h("div", { class: "empty", text: T("Aucune demande sur les 30 derniers jours.", "No request in the last 30 days.") });
-  else body = h("div", { style: "display:grid;grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr));gap:12px" }, SITE.leads.map(card));
+  else if (!all.length) body = h("div", { class: "empty", text: T("Aucune demande sur les 30 derniers jours.", "No request in the last 30 days.") });
+  else body = h("div", { style: "display:grid;grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr));gap:12px;align-items:start" }, all.map((x) => x.el()));
   return h("div", { style: "display:flex;flex-direction:column;gap:14px" }, [
     h("div", { class: "vh" }, [
       h("h2", { text: T("Demandes du site", "Website requests") }),
       h("div", { style: "display:flex;gap:10px;align-items:center" }, [
-        h("span", { class: "muted small", text: SITE.state === "ok" ? SITE.leads.length + T(" sur 30 jours", " in 30 days") : "" }),
+        h("span", { class: "muted small", text: SITE.state === "ok" ? all.length + T(" sur 30 jours", " in 30 days") : "" }),
         h("button", { type: "button", class: "btn", disabled: SITE.state === "loading", onclick: () => { SITE.state = "loading"; render(); loadSite(); } }, [T("Actualiser", "Refresh")]),
       ]),
     ]),
-    h("p", { class: "muted small", text: T("Formulaires du site et des pages de pub Google Ads. Lecture seule. Chaque demande déclenche aussi l'alerte Telegram.", "Forms from the website and the Google Ads landing pages. Read-only. Each request also triggers the Telegram alert.") }),
+    h("p", { class: "muted small", text: T("Formulaires et demandes de montage offert du site et des pages de pub Google Ads, avec le parcours du visiteur (mot-clé, pages, vidéos, étapes du formulaire). Lecture seule. Chaque demande déclenche aussi l'alerte Telegram.", "Forms and free-edit requests from the website and the Google Ads landing pages, with the visitor journey (keyword, pages, videos, form steps). Read-only. Each request also triggers the Telegram alert.") }),
     body,
   ]);
 }

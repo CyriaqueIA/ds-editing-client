@@ -121,6 +121,24 @@
   function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
   function fmtSize(n) { if (n >= 1073741824) return (n / 1073741824).toFixed(1) + ' GB'; if (n >= 1048576) return Math.round(n / 1048576) + ' MB'; return Math.max(1, Math.round(n / 1024)) + ' KB'; }
   function sget(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
+  // parcours (js/ds-track.js) : étapes du dépôt ; jamais en aperçu local
+  function trk(k, l) { if (DEMO) return; try { if (window.dsTrack && window.dsTrack.event) window.dsTrack.event(k, l); } catch (e) {} }
+  // clic publicitaire gardé par ds-track.js / lp/ds-lp.js (sessionStorage ds_click) : mot-clé, correspondance, campagne, groupe, appareil, gclid
+  var CLICK_KEYS = ['gclid', 'gbraid', 'wbraid', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'kw', 'mt', 'net', 'dev', 'plc', 'landed_at', 'landing'];
+  function clickData() {
+    var c = {}, o = {}; try { c = JSON.parse(sget('ds_click') || '{}') || {}; } catch (e) { c = {}; }
+    CLICK_KEYS.forEach(function (k) { if (c[k]) o[k] = String(c[k]).slice(0, 200); });
+    return Object.keys(o).length ? o : null;
+  }
+  function clickSummary(c) {
+    if (!c) return 'direct / organique (aucun clic publicitaire)';
+    var L = [];
+    if (c.kw) L.push('mot-clé « ' + c.kw + ' »'); if (c.mt) L.push('correspondance ' + ({ e: 'exacte', p: 'expression', b: 'large' }[c.mt] || c.mt));
+    if (c.utm_campaign) L.push('campagne ' + c.utm_campaign); if (c.utm_content) L.push('groupe ' + c.utm_content);
+    if (c.dev) L.push('appareil ' + ({ m: 'mobile', c: 'ordinateur', t: 'tablette' }[c.dev] || c.dev));
+    if (c.gclid) L.push('gclid ' + c.gclid); if (!L.length && c.utm_source) L.push(c.utm_source + (c.utm_medium ? ' / ' + c.utm_medium : ''));
+    return L.join(' · ');
+  }
   function sset(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} }
   function rpc(fn, body) {
     if (DEMO) return new Promise(function (ok) {
@@ -228,6 +246,7 @@
         if (state.files.some(function (f) { return f.file.name === file.name; })) { setErr(fe, T.e.dup); return; }
         var f = { file: file, status: 'wait', pct: 0, up: null };
         state.files.push(f); drawFile(f); refreshNote(); start(f);
+        trk('upload', fmtSize(file.size));
       });
     }
     function drawFile(f) {
@@ -271,8 +290,8 @@
           metadata: { bucketName: 'essais', objectName: ticket + '/' + f.file.name, contentType: f.file.type || 'application/octet-stream', cacheControl: '3600' },
           onShouldRetry: function () { f.status = 'pause'; drawFile(f); return true; },
           onProgress: function (a, b) { f.pct = b ? a / b * 100 : 0; if (f.status === 'pause') f.status = 'up'; drawFile(f); },
-          onSuccess: function () { f.status = 'done'; f.pct = 100; drawFile(f); afterTransfer(); },
-          onError: function () { f.status = 'err'; f.msg = T.e.generic; drawFile(f); afterTransfer(); }
+          onSuccess: function () { f.status = 'done'; f.pct = 100; drawFile(f); trk('upload_ok', fmtSize(f.file.size)); afterTransfer(); },
+          onError: function () { f.status = 'err'; f.msg = T.e.generic; drawFile(f); trk('upload_err', fmtSize(f.file.size)); afterTransfer(); }
         });
         f.up.start();
       }, function (err) { f.status = 'err'; f.msg = T.e[(err && err.code) || 'ticket'] || T.e.ticket; drawFile(f); });
@@ -301,7 +320,7 @@
       return loadLinks().then(function () {
         var c = window.DS_LINKS ? window.DS_LINKS.classifyField(v) : { status: 'ok' };
         if (c.status === 'block') { setErr(le, T.e.link); return false; }
-        if (state.links.indexOf(v) < 0) state.links.push(v);
+        if (state.links.indexOf(v) < 0) { state.links.push(v); trk('link', (v.match(/^https?:\/\/([^\/]+)/i) || [])[1] || 'lien'); }
         li.value = ''; drawLinks(); refreshNote(); return true;
       });
     }
@@ -331,10 +350,13 @@
         name: name, email: email, company: company, format: form.format.value, note: form.note.value.trim(), phone: form.phone.value.trim(),
         links: state.links.slice(), files: files.map(function (f) { return { name: f.file.name, size: f.file.size }; }),
         ticket: files.length ? state.ticket : null, lang: LANG, s: S, ref: REF, page: page, hp: form.hp.value,
-        visit_token: sget('ds_visit') || null
+        visit_token: sget('ds_visit') || null, click: clickData()
       };
-      rpc('essai_submit', { p: p }).then(function (r) {
-        if (r && r.ok) { mailCopy(p, r); success(files.length > 0); return; }
+      // la visite (et sa frise jusqu'au clic sur « Envoyer ») est en base avant la demande : la fiche CRM reçoit le parcours complet
+      trk('submit', page);
+      var synced = (!DEMO && window.dsTrack && window.dsTrack.sync) ? window.dsTrack.sync() : Promise.resolve(null);
+      synced.then(function (tok) { if (tok) p.visit_token = tok; return rpc('essai_submit', { p: p }); }, function () { return rpc('essai_submit', { p: p }); }).then(function (r) {
+        if (r && r.ok) { trk('sent', page); mailCopy(p, r); success(files.length > 0, p); return; }
         state.busy = false; go.disabled = false; setGo(T.submit);
         var code = r && r.error; setErr(er, T.e[code] || T.e.generic);
       }, function () { state.busy = false; go.disabled = false; setGo(T.submit); setErr(er, T.e.net); });
@@ -350,14 +372,16 @@
             name: p.name, email: p.email, company: p.company, phone: p.phone || '', format: p.format || '', message: p.note || '',
             videos: p.files.length ? p.files.map(function (f) { return f.name + ' (' + gb(f.size) + ')'; }).join(', ') : 'aucune',
             links: p.links.join(' , ') || 'aucun', sales: p.s || '', langue: p.lang, page: location.href,
-            reference: (r && r.ref) || '', suite: 'Fiche CRM créée et alerte Telegram (sujet Sales) ; un doublon de société y est signalé'
+            reference: (r && r.ref) || '', source: clickSummary(p.click),
+            suite: 'Fiche CRM créée (avec le parcours du visiteur) et alerte Telegram (sujet Sales) ; un doublon de société y est signalé'
           }) }).catch(function () {});
       } catch (e) {}
     }
 
-    function success(hasFiles) {
+    function success(hasFiles, p) {
       state.sent = true;
-      if (!DEMO) { try { if (window.dsGads && window.dsGads.lead) window.dsGads.lead({ page: page }); } catch (e) {} }
+      // conversion Google Ads + conversions avancées (e-mail et téléphone, hachés par le tag Google avant l'envoi : lp/ds-gads.js)
+      if (!DEMO) { try { if (window.dsGads && window.dsGads.lead) window.dsGads.lead({ page: page, email: p && p.email, phone: p && p.phone }); } catch (e) {} }
       form.hidden = true; var ok = $('.dse-ok'); ok.hidden = false; ok.innerHTML = '';
       ok.appendChild(el('h3', '', T.okTitle)); ok.appendChild(el('p', '', T.okBody));
       if (hasFiles) {
