@@ -397,12 +397,12 @@
 
     <!-- 3. Extras -->
     <section class="card panel" data-step="2">
-      <h2 data-i="s3.title"></h2>
-      <p class="hint" data-i="s3.hint"></p>
+      <h2 id="s3Title" data-i="s3.title"></h2>
+      <p class="hint" id="s3Hint" data-i="s3.hint"></p>
       <!-- Ici, UNIQUEMENT ce qui s'ajoute par-dessus l'épisode. Single cam, multicam et face cam sont des
            épisodes (offers.family = episode / facecam) : ils vivent à l'étape 02, jamais ici. -->
       <div class="block" id="reelsBlock">
-        <h3 data-i="x.reels"></h3><p class="sub" data-i="x.reelsSub"></p>
+        <h3 data-i="x.reels"></h3><p class="sub" id="reelsSub" data-i="x.reelsSub"></p>
         <div class="choices two" id="reels"></div>
       </div>
       <div class="block" id="miniatureBlock">
@@ -623,7 +623,6 @@ const PREVIEWS = {
   ...(window.DS_PREVIEWS || {}),
   // Trailers : depuis le Drive (dossier « Trailers », previews.js v2 items[]) — vide = « Aperçu bientôt »
   trailer: ((window.DS_PREVIEWS || {}).items || []).filter((i) => i.cat === "trailers").map((i) => ({ src: "../" + i.path, poster: "../" + i.posterPath, title: i.title, vertical: !!i.vertical })),
-  reel_script: (window.DS_PREVIEWS || {}).reel_signature,   // pas encore d'exemple « scripté » : on montre l'aperçu premium (bouton jamais cassé)
   portfolio: "portfolio.html",   // lien vers le portfolio (onglet Miniatures)
   // Miniatures : depuis le Drive (dossier « Miniatures », previews.js v2 items[]) — vide = pastilles « Exemple »
   miniatures: ((window.DS_PREVIEWS || {}).items || []).filter((i) => i.cat === "miniatures" && i.path).map((i) => ({ src: "../" + i.path, title: i.title || "" })),
@@ -670,7 +669,7 @@ const I18N = {
     "s2.title":"Votre formule","s2.hint":"Le prix de votre vidéo : un seul choix, c'est l'épisode lui-même. Les extras se choisissent à l'étape suivante.",
     formule:{standard:["Standard","Montage propre et rythmé, habillage simple, son mixé, intro simple."],premium:["Premium","Standard + une ouverture percutante de 45 secondes montée depuis vos meilleurs moments, titres animés, sound design."]},
     "s3.title":"Les extras","s3.hint":"Facultatif. Ce qui s'ajoute par-dessus votre épisode.",
-    "x.reels":"Reels","x.reelsSub":"Extraits verticaux 9:16 de votre épisode, sous-titres animés.",
+    "x.reels":"Reels","x.reelsSub":"Extraits verticaux 9:16 de votre épisode, sous-titres animés.","s3.titleReel":"Vos reels","s3.hintReel":"Choisissez le nombre de reels de chaque type.","x.reelsOnlySub":"Verticaux 9:16, montés à partir de vos rushes.",
     reels:{reel_basique:["Reel standard","Les meilleurs moments, sous-titres animés, sound design."],reel_signature:["Reel premium","Motion design, b-roll, sound design poussé, niveau publicitaire."],reel_script:["Reel scripté","Nous écrivons le script, vous tournez, nous montons."]},
     "x.miniature":"Miniature","x.miniatureSub":"Le visuel de couverture de l'épisode, une par vidéo.",
     "x.trailer":"Trailer","x.trailerSub":"60 à 90 secondes pour vos réseaux : sound design, étalonnage cinéma, motion.",
@@ -764,7 +763,7 @@ const I18N = {
     "s2.title":"Your package","s2.hint":"The price of your video: one single choice, it is the episode itself. Extras come in the next step.",
     formule:{standard:["Standard","Clean, paced edit, simple graphics, mixed sound, simple intro."],premium:["Premium","Standard + a punchy 45 s cold open cut from your strongest moments, motion titles, sound design."]},
     "s3.title":"Extras","s3.hint":"Optional. What is added on top of your episode.",
-    "x.reels":"Reels","x.reelsSub":"Vertical 9:16 clips from your episode, animated captions.",
+    "x.reels":"Reels","x.reelsSub":"Vertical 9:16 clips from your episode, animated captions.","s3.titleReel":"Your reels","s3.hintReel":"Choose how many reels of each type.","x.reelsOnlySub":"Vertical 9:16, edited from your footage.",
     reels:{reel_basique:["Standard reel","Best moments, animated captions, sound design."],reel_signature:["Premium reel","Motion design, b-roll, deep sound design, ad-grade."],reel_script:["Scripted reel","We write the script, you film, we edit."]},
     "x.miniature":"Thumbnail","x.miniatureSub":"The cover visual of the episode, one per video.",
     "x.trailer":"Trailer","x.trailerSub":"60–90 seconds for your socials: sound design, cinema grade, motion.",
@@ -835,6 +834,9 @@ const REEL_DB = { reel_basique: "reel_standard", reel_signature: "reel_premium",
 const REEL_ONLY = "reel";
 const PRODUITS = ["podcast", "vsl", "facecam", REEL_ONLY];
 const reelsOnly = () => draft.produit === REEL_ONLY;
+/* « Reel » est le SEUL produit possible : grille tarifée (pas de devis), pas de pack client, aucun épisode tarifé.
+   Exige le catalogue ET la grille (catalog.length) : sans catalogue on ne sait pas encore si c'est un client à packs. */
+const reelSole = () => !!avail && catalog.length > 0 && !quoteMode() && !hasPacks() && !PRODUITS.some((p) => p !== REEL_ONLY && epKeys(p).length) && REELS.some((k) => cardShown(REEL_DB[k]));
 // Rattachement produit → épisode. La base ne porte PAS ce lien : `offers.family` dit seulement
 // episode / bundle / facecam / vsl. Il se lit donc sur la clé (podcast_*, vsl_*, facecam_*), sur
 // `offers.bundle_parts` pour un pack (bundle_standard contient podcast_standard, offers_v1c.sql l.41-45),
@@ -891,7 +893,8 @@ const hasPrice = (k) => Number.isFinite(prices[k]);
    les types sans épisode tarifé disparaissent de 01. */
 /* Un client qui n'a que des reels tarifés (prix > 0) a bien quelque chose à commander : il n'est PAS en mode devis.
    hasPrice direct (et non cardShown) : cardShown dépend de quoteMode, ce serait circulaire. */
-const reelPriced = () => REELS.some((k) => hasPrice(REEL_DB[k]) && prices[REEL_DB[k]] > 0);
+// Dépôt par l'équipe (NO_PRICE : ?ik=, ?np=1 ou client_slug.internal) : la base renvoie les prix à 0, la ligne de grille suffit.
+const reelPriced = () => REELS.some((k) => hasPrice(REEL_DB[k]) && (prices[REEL_DB[k]] > 0 || NO_PRICE));
 const quoteMode = () => !hasPacks() && !PRODUITS.some((p) => epPriced(p).length) && !reelPriced();
 // Une carte disparaît si elle n'a pas de prix chez ce client (chacun ne voit que SA nomenclature) ou si elle
 // doublonnerait un pack client déjà tarifé (anti-double facturation).
@@ -1090,6 +1093,7 @@ function choiceCard(key, name, desc, priceTxt, previewKey, on, extraFoot = "", p
 // 01 : changer OU dé-cocher le produit remet l'étape 02 à zéro. Jamais une formule orpheline.
 function setProduit(p) {
   const off = draft.produit === p;
+  if (off && p === REEL_ONLY && reelSole()) return;   // seul produit possible : il ne se décoche pas (sinon cul-de-sac aux étapes 02-03)
   clearEpisode();
   if (off) delete draft.produit; else draft.produit = p;
   save(); rerender();
@@ -1212,12 +1216,15 @@ function cleanDraft() {
   // une prestation qui n'a plus de prix chez ce client sort aussi du brouillon
   for (const k of Object.keys(draft.qty)) if (!LOCAL_QTY.has(k) && (!Number.isFinite(prices[k]) || dupHidden(k) || NO_UNIT.has(k))) delete draft.qty[k];
   // client qui n'a que des reels : « Reel » est le seul produit possible, on le présélectionne (étape 02 sautée)
-  if (!draft.produit && !quoteMode() && !hasPacks() && !PRODUITS.some((p) => p !== REEL_ONLY && epKeys(p).length) && REELS.some((k) => cardShown(REEL_DB[k]))) draft.produit = REEL_ONLY;
+  if (!draft.produit && reelSole()) draft.produit = REEL_ONLY;
   save(); rerender();
 }
 function renderReels() {
   const r = t("reels"), keys = REELS.filter((k) => cardShown(REEL_DB[k]));
   $("#reelsBlock").hidden = !keys.length;
+  // reels seuls : pas d'épisode, les textes « par-dessus votre épisode » seraient faux
+  const ro = reelsOnly();
+  for (const [id, key] of [["s3Title", ro ? "s3.titleReel" : "s3.title"], ["s3Hint", ro ? "s3.hintReel" : "s3.hint"], ["reelsSub", ro ? "x.reelsOnlySub" : "x.reelsSub"]]) { const el = $("#" + id); el.dataset.i = key; el.innerHTML = t(key); }
   $("#reels").innerHTML = keys.map((k) => {
     const n = draft.qty[k] || 0, lo = minQty(k);
     const foot = `<div class="qty"><button type="button" data-dec="${k}">−</button><input type="number" min="${lo}" max="99" value="${n}" data-q="${k}"/><button type="button" data-inc="${k}">+</button></div>`;
@@ -1765,7 +1772,7 @@ function validate(s) {
   if (s === 0) {
     if (!v.projet.trim()) { $("#projet").classList.add("bad"); return e.projet; }
     // le produit est exigé à la sortie de l'étape 01 : on ne découvre plus deux étapes plus loin qu'il manque
-    if (PRODUITS.some((p) => epKeys(p).length) && !draft.produit) return e.produit0;
+    if ((PRODUITS.some((p) => epKeys(p).length) || reelSole()) && !draft.produit) return e.produit0;
   }
   if (s === 1) { if (draft.produit && !reelsOnly() && !draft.offre) return e.formule; } // un produit choisi = un épisode choisi (sauf reels seuls)
   // La commande doit contenir au moins une prestation : contrôlé à la sortie des 3 colonnes de choix.
