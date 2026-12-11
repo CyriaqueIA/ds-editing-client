@@ -73,8 +73,9 @@ window.DS_GADS = {
     lead: function (extra) {
       if (!C.lead) return;
       /* Conversions avancées (activées dans Google Ads le 05/12) : e-mail et téléphone du formulaire, normalisés ici et hachés
-         par le tag Google avant l'envoi. Utilisés par Google seulement si ad_user_data est « granted » (bannière acceptée). */
-      try {
+         par le tag Google avant l'envoi. Seulement si la bannière a été acceptée (choix de Cyriaque du 11/12) : sans consentement,
+         rien n'est confié au tag, la conversion part seule (modélisée par Google). */
+      if (consent()) try {
         var ud = {}, em = extra && String(extra.email || '').trim().toLowerCase(), ph = extra && String(extra.phone || '').replace(/[\s().-]/g, '');
         if (em && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) ud.email = em;
         if (ph && /^\+[1-9][0-9]{7,14}$/.test(ph)) ud.phone_number = ph;   // format E.164 seulement (sinon Google l'ignore)

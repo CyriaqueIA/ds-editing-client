@@ -10,12 +10,13 @@
    - PostHog : window.DS_POSTHOG.key dans index.html (vide = pas de vidéo).
    Lecture : ds-editing.com/crm/ → onglet « Visits » (Cyriaque, Sajid).
    - Parcours Google Ads (11/12/2026, base : parcours_google_ads_v1.sql) :
-     · clic pub (gclid / gbraid / wbraid / utm_medium=cpc) : la visite est enregistrée dès 5 s (l'alerte Telegram attend 20 s, en base) ;
-     · paramètres du clic (mot-clé kw, correspondance mt, appareil dev, réseau net, emplacement plc, utm_*) gardés dans sessionStorage ds_click
-       (même clé que lp/ds-lp.js) et envoyés avec la visite ;
-     · frise de la session (sessionStorage ds_events) : pages, vidéos lancées, formulaire commencé, dépôt de fichier, demande envoyée, abandon.
+     · TOUJOURS (fait partie de la provenance) : clic pub (gclid / gbraid / wbraid / utm_medium=cpc) → la visite est enregistrée dès 5 s
+       (l'alerte Telegram attend 20 s, en base) ; paramètres du clic (mot-clé kw, correspondance mt, appareil dev, réseau net, emplacement plc, utm_*)
+       gardés dans sessionStorage ds_click (même clé et même contenu que lp/ds-lp.js) et envoyés avec la visite et avec la demande ;
+     · SEULEMENT APRÈS « Accepter » (choix de Cyriaque du 11/12, refusé aussi par la base) : frise de la session (sessionStorage ds_events) :
+       pages, vidéos lancées, formulaire commencé, dépôt de fichier, demande envoyée, abandon ; défilement maximal (%) ; durée cumulée
+       sur toutes les pages (ds_t0, ds_dur, ds_scroll). Sans consentement, aucune de ces clés n'est posée dans le navigateur.
        Pas de texte saisi, pas de nom de fichier : seulement des étiquettes (chemin de page, titre de vidéo, nom du champ) ;
-     · défilement maximal (%) et durée cumulée sur toutes les pages de la session ;
      · dsTrack.event(k, l) et dsTrack.sync() (promesse : la visite est à jour en base avant l'envoi d'une demande, js/ds-essai.js).
    ============================================================ */
 (function () {
@@ -102,8 +103,12 @@
   function decide(v) {
     put('localStorage', 'ds_consent', v); put('localStorage', 'ds_consent_at', new Date().toISOString());
     if (bar) { bar.classList.remove('in'); setTimeout(function () { bar.hidden = true; }, 300); }
-    if (v === 'yes') { loadPosthog(); dirty = true; }
-    else if (window.posthog && posthog.opt_out_capturing) { try { posthog.opt_out_capturing(); } catch (e) {} }
+    if (v === 'yes') { loadPosthog(); dirty = true; frise(); }
+    else {
+      if (window.posthog && posthog.opt_out_capturing) { try { posthog.opt_out_capturing(); } catch (e) {} }
+      /* retrait : la frise s'arrête et ses clés quittent le navigateur (la base, elle, n'ajoute plus rien) */
+      events = []; scrollMax = 0; ['ds_events', 'ds_t0', 'ds_dur', 'ds_scroll'].forEach(function (k) { put('sessionStorage', k, null); }); dirty = true;
+    }
   }
   /* la bannière attend que la langue soit choisie (écran « Choose your language ») */
   function maybeBar() {
@@ -134,31 +139,39 @@
   var started = get('sessionStorage', 'ds_visit_started') === '1';
   var visible = 0, last = Date.now(), sections = [], clicks = [], clickCount = 0, formStarted = false, dirty = false, lastFlush = START_AFTER;
   try { sections = JSON.parse(get('sessionStorage', 'ds_sections') || '[]'); } catch (e) {}
+  /* Tout ce bloc (durée cumulée, frise, défilement) : seulement avec consentement. Sans : rien n'est lu ni posé, comme avant le 11/12. */
+  var C0 = consent();
   /* durée cumulée des pages précédentes de la session (avant : seule la page la plus longue comptait) */
-  var base = Math.max(0, parseInt(get('sessionStorage', 'ds_dur') || '0', 10) || 0);
+  var base = C0 ? Math.max(0, parseInt(get('sessionStorage', 'ds_dur') || '0', 10) || 0) : 0;
   var total = function () { return base + visible; };
   /* frise de la session : [{t: secondes depuis l'arrivée, k: type, l: étiquette, d?: secondes regardées}] */
-  var T0 = parseInt(get('sessionStorage', 'ds_t0') || '', 10); if (!(T0 > 0)) { T0 = Date.now(); put('sessionStorage', 'ds_t0', String(T0)); }
-  var events = []; try { events = JSON.parse(get('sessionStorage', 'ds_events') || '[]') || []; } catch (e) { events = []; }
-  var scrollMax = Math.max(0, parseInt(get('sessionStorage', 'ds_scroll') || '0', 10) || 0);
+  var T0 = C0 ? parseInt(get('sessionStorage', 'ds_t0') || '', 10) : 0; if (!(T0 > 0)) { T0 = Date.now(); if (C0) put('sessionStorage', 'ds_t0', String(T0)); }
+  var events = []; if (C0) { try { events = JSON.parse(get('sessionStorage', 'ds_events') || '[]') || []; } catch (e) { events = []; } }
+  var scrollMax = C0 ? Math.max(0, parseInt(get('sessionStorage', 'ds_scroll') || '0', 10) || 0) : 0;
   var EV_KINDS = ['page', 'video', 'form', 'upload', 'upload_ok', 'upload_err', 'link', 'submit', 'sent', 'abandon', 'cta'];
   function ev(k, l, extra) {
-    if (EV_KINDS.indexOf(k) < 0 || events.length >= 120) return null;
+    if (!consent() || EV_KINDS.indexOf(k) < 0 || events.length >= 120) return null;
     var e = { t: Math.max(0, Math.round((Date.now() - T0) / 1000)), k: k, l: String(l == null ? '' : l).replace(/\s+/g, ' ').trim().slice(0, 80) };
     if (extra && extra.d != null) e.d = Math.max(0, Math.round(extra.d));
     events.push(e); put('sessionStorage', 'ds_events', JSON.stringify(events)); dirty = true;
     return e;
   }
-  function saveEvents() { put('sessionStorage', 'ds_events', JSON.stringify(events)); }
+  function saveEvents() { if (consent()) put('sessionStorage', 'ds_events', JSON.stringify(events)); }
+  /* « Accepter » en cours de visite : la frise commence ici, par la page en cours */
+  function frise() {
+    if (TEAM) return;
+    put('sessionStorage', 'ds_t0', String(T0));
+    var lp = null; for (var i = events.length - 1; i >= 0; i--) { if (events[i].k === 'page') { lp = events[i].l; break; } }
+    if (lp !== location.pathname) ev('page', location.pathname);
+  }
   var vid = function () { if (!consent()) return null; var v = get('localStorage', 'ds_vid'); if (!v) { v = rnd(20); put('localStorage', 'ds_vid', v); } return v; };
   var device = function () { var w = Math.min(screen.width, innerWidth); return /Mobi|Android|iPhone/i.test(navigator.userAgent) || w < 700 ? 'mobile' : w < 1100 ? 'tablet' : 'desktop'; };
   var browser = function () { var u = navigator.userAgent; return /Edg\//.test(u) ? 'Edge' : /OPR\//.test(u) ? 'Opera' : /Chrome\//.test(u) ? 'Chrome' : /Firefox\//.test(u) ? 'Firefox' : /Safari\//.test(u) ? 'Safari' : 'Other'; };
   function tick() { var now = Date.now(); if (document.visibilityState === 'visible') visible += (now - last) / 1000; last = now; }
   function payload() {
-    var p = { consent: consent(), lang: lang(), sections: sections.slice(0, 60), duration: Math.round(total()), form_started: formStarted, click_count: clickCount, posthog_session: consent() ? phSession() : null, visitor_id: vid(),
-      events: events.slice(0, 120), scroll: scrollMax };
+    var p = { consent: consent(), lang: lang(), sections: sections.slice(0, 60), duration: Math.round(total()), form_started: formStarted, click_count: clickCount, posthog_session: consent() ? phSession() : null, visitor_id: vid() };
     if (IS_AD) p.ad = AD;
-    if (consent()) p.clicks = clicks.slice(-150);
+    if (consent()) { p.clicks = clicks.slice(-150); p.events = events.slice(0, 120); p.scroll = scrollMax; }
     return p;
   }
   function start() {
@@ -169,7 +182,7 @@
     return rpc('site_visit_start', { p_token: TOKEN, p: p });
   }
   function flush(keep) { if (!started || !dirty) return Promise.resolve(); dirty = false; return rpc('site_visit_update', { p_token: TOKEN, p: payload() }, keep); }
-  function keepDur() { put('sessionStorage', 'ds_dur', String(Math.round(total()))); put('sessionStorage', 'ds_scroll', String(scrollMax)); }
+  function keepDur() { if (!consent()) return; put('sessionStorage', 'ds_dur', String(Math.round(total()))); put('sessionStorage', 'ds_scroll', String(scrollMax)); }
 
   if (!TEAM) {
     setInterval(function () {
@@ -185,11 +198,11 @@
       dirty = true; flush(true);
     });
 
-    /* page vue (une ligne par page, pas de doublon au rechargement) */
-    var lastPage = null; for (var i = events.length - 1; i >= 0; i--) { if (events[i].k === 'page') { lastPage = events[i].l; break; } }
-    if (lastPage !== location.pathname) ev('page', location.pathname);
-    /* défilement maximal (en % de la page) */
+    /* page vue (une ligne par page, pas de doublon au rechargement) ; avec consentement seulement */
+    if (C0) frise();
+    /* défilement maximal (en % de la page), avec consentement seulement */
     window.addEventListener('scroll', function () {
+      if (!consent()) return;
       var h = document.documentElement.scrollHeight - innerHeight; if (h <= 0) return;
       var pct = Math.min(100, Math.round(scrollY / h * 100)); if (pct > scrollMax) { scrollMax = pct; dirty = true; }
     }, { passive: true });
