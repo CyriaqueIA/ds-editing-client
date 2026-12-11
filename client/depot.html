@@ -397,12 +397,12 @@
 
     <!-- 3. Extras -->
     <section class="card panel" data-step="2">
-      <h2 data-i="s3.title"></h2>
-      <p class="hint" data-i="s3.hint"></p>
+      <h2 id="s3Title" data-i="s3.title"></h2>
+      <p class="hint" id="s3Hint" data-i="s3.hint"></p>
       <!-- Ici, UNIQUEMENT ce qui s'ajoute par-dessus l'épisode. Single cam, multicam et face cam sont des
            épisodes (offers.family = episode / facecam) : ils vivent à l'étape 02, jamais ici. -->
       <div class="block" id="reelsBlock">
-        <h3 data-i="x.reels"></h3><p class="sub" data-i="x.reelsSub"></p>
+        <h3 data-i="x.reels"></h3><p class="sub" id="reelsSub" data-i="x.reelsSub"></p>
         <div class="choices two" id="reels"></div>
       </div>
       <div class="block" id="miniatureBlock">
@@ -669,8 +669,8 @@ const I18N = {
     "s2.title":"Votre formule","s2.hint":"Le prix de votre vidéo : un seul choix, c'est l'épisode lui-même. Les extras se choisissent à l'étape suivante.",
     formule:{standard:["Standard","Montage propre et rythmé, habillage simple, son mixé, intro simple."],premium:["Premium","Standard + une ouverture percutante de 45 secondes montée depuis vos meilleurs moments, titres animés, sound design."]},
     "s3.title":"Les extras","s3.hint":"Facultatif. Ce qui s'ajoute par-dessus votre épisode.",
-    "x.reels":"Reels","x.reelsSub":"Extraits verticaux 9:16 de votre épisode, sous-titres animés.",
-    reels:{reel_basique:["Reel standard","Les meilleurs moments, sous-titres animés, sound design."],reel_signature:["Reel premium","Motion design, b-roll, sound design poussé, niveau publicitaire."]},
+    "x.reels":"Reels","x.reelsSub":"Extraits verticaux 9:16 de votre épisode, sous-titres animés.","s3.titleReel":"Vos reels","s3.hintReel":"Choisissez le nombre de reels de chaque type.","x.reelsOnlySub":"Verticaux 9:16, montés à partir de vos rushes.",
+    reels:{reel_basique:["Reel standard","Les meilleurs moments, sous-titres animés, sound design."],reel_signature:["Reel premium","Motion design, b-roll, sound design poussé, niveau publicitaire."],reel_script:["Reel scripté","Nous écrivons le script, vous tournez, nous montons."]},
     "x.miniature":"Miniature","x.miniatureSub":"Le visuel de couverture de l'épisode, une par vidéo.",
     "x.trailer":"Trailer","x.trailerSub":"60 à 90 secondes pour vos réseaux : sound design, étalonnage cinéma, motion.",
     "f.qty":"Quantité","preview":"Aperçu","previewSoon":"Aperçu bientôt","portfolio":"Voir le portfolio","exemple":"Exemple",
@@ -718,7 +718,7 @@ const I18N = {
     // Le brouillon est bien relu au rechargement (load() / localStorage) : on ne fait donc pas peur pour rien.
     // Seuls les fichiers joints (logo, palette) vivent en mémoire et sont à redéposer : le texte le dit.
     "stale.text":"Une nouvelle version de ce formulaire est disponible. Rafraîchissez la page pour continuer : vos choix sont conservés sur cet appareil, seuls vos fichiers joints (logo, palette) sont à redéposer.","stale.btn":"Rafraîchir la page",
-    units:{episode:["épisode","épisodes"],reel_basique:["reel standard","reels standard"],reel_signature:["reel premium","reels premium"],miniature:["miniature","miniatures"],trailer:["trailer","trailers"]},
+    units:{episode:["épisode","épisodes"],reel_basique:["reel standard","reels standard"],reel_signature:["reel premium","reels premium"],reel_script:["reel scripté","reels scriptés"],miniature:["miniature","miniatures"],trailer:["trailer","trailers"]},
     err:{bmode:"Choisissez : j'ai déjà mon brief, ou guidez-moi (étape 04 — Votre brief).",bfiles:"Déposez votre brief : un fichier ou un lien (étape 04 — Votre brief).",no_brief:"Déposez votre brief : un fichier ou un lien (étape 04 — Votre brief).",back:"Cochez la case : votre brief est complet et fait foi (étape 04 — Votre brief).",upload:"L'envoi du brief a échoué. Réessayez, ou écrivez-nous sur WhatsApp.",bigfile:"Un fichier dépasse 25 Mo : déposez-le sur Google Drive et collez le lien.",badtype:"Format non accepté : PDF, Word, image ou texte.",
       projet:"Donnez un nom au projet.",reel0:"Indiquez au moins un reel (étape 03 — Extras).",produit0:"Choisissez ce que vous nous confiez, à l'étape 01 — Produit.",produit:"Votre commande est encore vide : choisissez un produit à l'étape 01 — Produit et sa formule à l'étape 02 — Formule, ou un de vos packs à l'étape 01 sous « Vos vidéos ».",noVideo:"Il manque la vidéo : les extras s'ajoutent à un épisode ou à un pack. Choisissez votre épisode à l'étape 02 — Formule, ou un de vos packs à l'étape 01 — Produit. On garde le reste de votre sélection.",formule:"Choisissez une formule ou un pack à l'étape 02 — Formule.",rushes:"Ajoutez au moins un lien de rushes.",rushesBad:"Un de vos liens de rushes n'est pas un fichier téléchargeable (étape 05 — Fichiers) : corrigez-le, ou déplacez-le vers les vidéos que vous aimez.",contact:"Indiquez un contact et un moyen de le joindre.",
       brTone:"Choisissez un ton et un style (étape 06 — Brief).",brMusic:"Musique : au choix du monteur, fournie, ou non (étape 06 — Brief).",brCaptions:"Captions : mot à mot, par phrases, ou non (étape 06 — Brief).",brCta:"CTA de fin : répondez oui ou non (étape 06 — Brief).",brAvoid:"Dites-nous ce qu'il faut éviter, ou cochez « Rien de particulier » (étape 06 — Brief).",brLikes:"Collez au moins deux liens de vidéos que vous aimez (étape 06 — Brief).",
@@ -763,8 +763,8 @@ const I18N = {
     "s2.title":"Your package","s2.hint":"The price of your video: one single choice, it is the episode itself. Extras come in the next step.",
     formule:{standard:["Standard","Clean, paced edit, simple graphics, mixed sound, simple intro."],premium:["Premium","Standard + a punchy 45 s cold open cut from your strongest moments, motion titles, sound design."]},
     "s3.title":"Extras","s3.hint":"Optional. What is added on top of your episode.",
-    "x.reels":"Reels","x.reelsSub":"Vertical 9:16 clips from your episode, animated captions.",
-    reels:{reel_basique:["Standard reel","Best moments, animated captions, sound design."],reel_signature:["Premium reel","Motion design, b-roll, deep sound design, ad-grade."]},
+    "x.reels":"Reels","x.reelsSub":"Vertical 9:16 clips from your episode, animated captions.","s3.titleReel":"Your reels","s3.hintReel":"Choose how many reels of each type.","x.reelsOnlySub":"Vertical 9:16, edited from your footage.",
+    reels:{reel_basique:["Standard reel","Best moments, animated captions, sound design."],reel_signature:["Premium reel","Motion design, b-roll, deep sound design, ad-grade."],reel_script:["Scripted reel","We write the script, you film, we edit."]},
     "x.miniature":"Thumbnail","x.miniatureSub":"The cover visual of the episode, one per video.",
     "x.trailer":"Trailer","x.trailerSub":"60–90 seconds for your socials: sound design, cinema grade, motion.",
     "f.qty":"Quantity","preview":"Preview","previewSoon":"Preview soon","portfolio":"See the portfolio","exemple":"Example",
@@ -807,7 +807,7 @@ const I18N = {
     "btn.prev":"Back","btn.next":"Continue","btn.send":"Send to DS Editing","btn.sending":"Sending…",
     saved:"Draft saved on this device", empty:"Your order will appear here",
     "stale.text":"A newer version of this form is available. Refresh the page to continue: your choices are kept on this device, only your attached files (logo, palette) need to be dropped again.","stale.btn":"Refresh the page",
-    units:{episode:["episode","episodes"],reel_basique:["standard reel","standard reels"],reel_signature:["premium reel","premium reels"],miniature:["thumbnail","thumbnails"],trailer:["trailer","trailers"]},
+    units:{episode:["episode","episodes"],reel_basique:["standard reel","standard reels"],reel_signature:["premium reel","premium reels"],reel_script:["scripted reel","scripted reels"],miniature:["thumbnail","thumbnails"],trailer:["trailer","trailers"]},
     err:{bmode:"Choose: I already have my brief, or guide me (step 04 — Your brief).",bfiles:"Drop your brief: a file or a link (step 04 — Your brief).",no_brief:"Drop your brief: a file or a link (step 04 — Your brief).",back:"Tick the box: your brief is complete and binding (step 04 — Your brief).",upload:"Uploading the brief failed. Try again, or message us on WhatsApp.",bigfile:"A file is over 25 MB: put it on Google Drive and paste the link.",badtype:"Format not accepted: PDF, Word, image or text.",
       projet:"Give the project a name.",reel0:"Add at least one reel (step 03 — Extras).",produit0:"Choose what you're sending us, in step 01 — Product.",produit:"Your order is still empty: pick a product in step 01 — Product and its package in step 02 — Package, or one of your packs in step 01 under “Your videos”.",noVideo:"The video itself is missing: extras come on top of an episode or a pack. Pick your episode in step 02 — Package, or one of your packs in step 01 — Product. We keep the rest of your selection.",formule:"Choose a package or a pack in step 02 — Package.",rushes:"Add at least one footage link.",rushesBad:"One of your footage links isn't a downloadable file (step 05 — Files): fix it, or move it to the videos you love.",contact:"Give us a contact and a way to reach them.",
       brTone:"Pick a tone and style (step 06 — Brief).",brMusic:"Music: editor's choice, provided, or none (step 06 — Brief).",brCaptions:"Captions: word by word, by sentence, or none (step 06 — Brief).",brCta:"End CTA: answer yes or no (step 06 — Brief).",brAvoid:"Tell us what to avoid, or tick “Nothing in particular” (step 06 — Brief).",brLikes:"Paste at least two links to videos you love (step 06 — Brief).",
@@ -821,8 +821,8 @@ const I18N = {
     "ok.again":"Submit another project", footer:"your footage is handled on receipt", none:"—", already:"already sent",
   },
 };
-const REELS = ["reel_basique", "reel_signature"];
-const REEL_DB = { reel_basique: "reel_standard", reel_signature: "reel_premium" }; // clés locales de la page → clés de la base
+const REELS = ["reel_basique", "reel_signature", "reel_script"];
+const REEL_DB = { reel_basique: "reel_standard", reel_signature: "reel_premium", reel_script: "reel_scripte" }; // clés locales de la page → clés de la base
 /* ---------------- la commande : UN produit, UN épisode, des extras ----------------
    01 Produit = le TYPE de vidéo, sans prix. 02 Formule = l'épisode lui-même et son prix : une seule carte
    cochable, toutes familles confondues (podcast_*, vsl_*, single_cam_4k, multicam_4k, facecam_*, bundle_*).
@@ -834,6 +834,9 @@ const REEL_DB = { reel_basique: "reel_standard", reel_signature: "reel_premium" 
 const REEL_ONLY = "reel";
 const PRODUITS = ["podcast", "vsl", "facecam", REEL_ONLY];
 const reelsOnly = () => draft.produit === REEL_ONLY;
+/* « Reel » est le SEUL produit possible : grille tarifée (pas de devis), pas de pack client, aucun épisode tarifé.
+   Exige le catalogue ET la grille (catalog.length) : sans catalogue on ne sait pas encore si c'est un client à packs. */
+const reelSole = () => !!avail && catalog.length > 0 && !quoteMode() && !hasPacks() && !PRODUITS.some((p) => p !== REEL_ONLY && epKeys(p).length) && REELS.some((k) => cardShown(REEL_DB[k]));
 // Rattachement produit → épisode. La base ne porte PAS ce lien : `offers.family` dit seulement
 // episode / bundle / facecam / vsl. Il se lit donc sur la clé (podcast_*, vsl_*, facecam_*), sur
 // `offers.bundle_parts` pour un pack (bundle_standard contient podcast_standard, offers_v1c.sql l.41-45),
@@ -888,10 +891,15 @@ const hasPrice = (k) => Number.isFinite(prices[k]);
    Un client qui a des épisodes pour certains types seulement (studio-test : podcast et VSL, pas de face
    cam) ou seulement ses packs (recordia) reste en mode NORMAL : lui a bien une vidéo à commander, et seuls
    les types sans épisode tarifé disparaissent de 01. */
-const quoteMode = () => !hasPacks() && !PRODUITS.some((p) => epPriced(p).length);
+/* Un client qui n'a que des reels tarifés (prix > 0) a bien quelque chose à commander : il n'est PAS en mode devis.
+   hasPrice direct (et non cardShown) : cardShown dépend de quoteMode, ce serait circulaire. */
+// Dépôt par l'équipe (NO_PRICE : ?ik=, ?np=1 ou client_slug.internal) : la base renvoie les prix à 0, la ligne de grille suffit.
+const reelPriced = () => REELS.some((k) => hasPrice(REEL_DB[k]) && (prices[REEL_DB[k]] > 0 || NO_PRICE));
+const quoteMode = () => !hasPacks() && !PRODUITS.some((p) => epPriced(p).length) && !reelPriced();
 // Une carte disparaît si elle n'a pas de prix chez ce client (chacun ne voit que SA nomenclature) ou si elle
 // doublonnerait un pack client déjà tarifé (anti-double facturation).
-const cardShown = (k) => !dupHidden(k) && (quoteMode() || hasPrice(k));
+// « Reel scripté » : jamais en mode devis, seulement chez un client qui a son prix.
+const cardShown = (k) => !dupHidden(k) && ((quoteMode() && k !== "reel_scripte") || hasPrice(k));
 // Promos pack (RPC client_bundle_promos) : { bundle_standard: {price, list, pct, cur}, … } ; absent = rien de barré, jamais de fausse promo
 let promos = {};
 const num = (x) => (x === null || x === undefined || x === "" ? NaN : Number(x));
@@ -918,8 +926,8 @@ function applyPromos(rows) {
 /* ---------------- catalogue des offres (table `offers`, lecture publique) ----------------
    Aucune offre n'est écrite en dur ici : toute offre active qui a un prix chez CE client et qui n'a pas
    sa carte dédiée plus haut apparaît d'elle-même dans « Vos vidéos / Options ». Nouvelle offre en base = rien à retoucher. */
-const CARD_KEYS = new Set(["podcast_standard", "podcast_premium", "vsl_standard", "vsl_premium", "single_cam_4k", "multicam_4k", "facecam_simple", "facecam_dynamique", "facecam_signature", "bundle_standard", "bundle_premium", "reel_standard", "reel_premium", "miniature", "trailer", "cta"]);
-const LOCAL_QTY = new Set(["reel_basique", "reel_signature", "miniature", "trailer"]); // compteurs des cartes dédiées (clés propres à cette page)
+const CARD_KEYS = new Set(["podcast_standard", "podcast_premium", "vsl_standard", "vsl_premium", "single_cam_4k", "multicam_4k", "facecam_simple", "facecam_dynamique", "facecam_signature", "bundle_standard", "bundle_premium", "reel_standard", "reel_premium", "reel_scripte", "miniature", "trailer", "cta"]);
+const LOCAL_QTY = new Set(["reel_basique", "reel_signature", "reel_script", "miniature", "trailer"]); // compteurs des cartes dédiées (clés propres à cette page)
 let catalog = [];     // offres actives lues en base : [{item_key, label_fr, label_en, family, sort}]
 let prices = {};      // prix de CE client : { item_key: unit_price } (client_prices)
 // Second verrou anti-doublon : un client qui a ses propres packs (famille pack_client tarifée) ne voit ni les offres
@@ -1085,6 +1093,7 @@ function choiceCard(key, name, desc, priceTxt, previewKey, on, extraFoot = "", p
 // 01 : changer OU dé-cocher le produit remet l'étape 02 à zéro. Jamais une formule orpheline.
 function setProduit(p) {
   const off = draft.produit === p;
+  if (off && p === REEL_ONLY && reelSole()) return;   // seul produit possible : il ne se décoche pas (sinon cul-de-sac aux étapes 02-03)
   clearEpisode();
   if (off) delete draft.produit; else draft.produit = p;
   save(); rerender();
@@ -1143,7 +1152,7 @@ function renderProduit() {
   // Garde-fou : la grille du client ne laisse aucun produit affichable → on dit où aller, jamais de cul-de-sac
   // un client à packs (recordia) n'a que la case « Reel » ici : on continue de l'orienter vers « Vos vidéos » pour ses épisodes
   const epCards = list.some((k) => k !== REEL_ONLY);
-  $("#produitNote").textContent = epCards ? (avail !== null && quoteMode() ? t("x.quoting") : "") : (packOffers().length ? t("x.noProduct") : t("x.quoting"));
+  $("#produitNote").textContent = epCards ? (avail !== null && quoteMode() ? t("x.quoting") : "") : (packOffers().length ? t("x.noProduct") : list.length && !quoteMode() ? "" : t("x.quoting"));   // reels seuls tarifés : ni « grille en cours » ni « sur devis »
 }
 // Libellé et description d'un épisode : les textes de la page quand ils existent, sinon le libellé de la base.
 function epText(k) {
@@ -1199,18 +1208,23 @@ function applyAvail(rows) {
 // Retire du brouillon ce qui n'est plus affichable chez ce client : plus de commande non facturable
 function cleanDraft() {
   if (!avail) return;
-  if (draft.produit && !epKeys(draft.produit).length) { clearEpisode(); delete draft.produit; }
+  if (draft.produit === REEL_ONLY ? !REELS.some((k) => cardShown(REEL_DB[k])) : draft.produit && !epKeys(draft.produit).length) { clearEpisode(); delete draft.produit; }
   if (draft.offre && !epKeys(draft.produit).includes(draft.offre)) clearEpisode();
   for (const k of REELS) if (!cardShown(REEL_DB[k])) delete draft.qty[k];
   if (!cardShown("miniature")) delete draft.qty.miniature;
   if (!cardShown("trailer")) delete draft.qty.trailer;
   // une prestation qui n'a plus de prix chez ce client sort aussi du brouillon
   for (const k of Object.keys(draft.qty)) if (!LOCAL_QTY.has(k) && (!Number.isFinite(prices[k]) || dupHidden(k) || NO_UNIT.has(k))) delete draft.qty[k];
+  // client qui n'a que des reels : « Reel » est le seul produit possible, on le présélectionne (étape 02 sautée)
+  if (!draft.produit && reelSole()) draft.produit = REEL_ONLY;
   save(); rerender();
 }
 function renderReels() {
   const r = t("reels"), keys = REELS.filter((k) => cardShown(REEL_DB[k]));
   $("#reelsBlock").hidden = !keys.length;
+  // reels seuls : pas d'épisode, les textes « par-dessus votre épisode » seraient faux
+  const ro = reelsOnly();
+  for (const [id, key] of [["s3Title", ro ? "s3.titleReel" : "s3.title"], ["s3Hint", ro ? "s3.hintReel" : "s3.hint"], ["reelsSub", ro ? "x.reelsOnlySub" : "x.reelsSub"]]) { const el = $("#" + id); el.dataset.i = key; el.innerHTML = t(key); }
   $("#reels").innerHTML = keys.map((k) => {
     const n = draft.qty[k] || 0, lo = minQty(k);
     const foot = `<div class="qty"><button type="button" data-dec="${k}">−</button><input type="number" min="${lo}" max="99" value="${n}" data-q="${k}"/><button type="button" data-inc="${k}">+</button></div>`;
@@ -1758,7 +1772,7 @@ function validate(s) {
   if (s === 0) {
     if (!v.projet.trim()) { $("#projet").classList.add("bad"); return e.projet; }
     // le produit est exigé à la sortie de l'étape 01 : on ne découvre plus deux étapes plus loin qu'il manque
-    if (PRODUITS.some((p) => epKeys(p).length) && !draft.produit) return e.produit0;
+    if ((PRODUITS.some((p) => epKeys(p).length) || reelSole()) && !draft.produit) return e.produit0;
   }
   if (s === 1) { if (draft.produit && !reelsOnly() && !draft.offre) return e.formule; } // un produit choisi = un épisode choisi (sauf reels seuls)
   // La commande doit contenir au moins une prestation : contrôlé à la sortie des 3 colonnes de choix.
@@ -1814,8 +1828,8 @@ async function rpc(fn, args) {
 }
 // Même résumé lisible que le moteur (livrablesSummary de poll.mjs) : « 1 épisode podcast (16:9) · formule Premium · 10 reels standard (9:16) »
 const DELIV = {
-  fr: { podcast: ["épisode podcast", "épisodes podcast", "16:9"], vsl: ["VSL", "VSL", "16:9"], reels: ["reel standard", "reels standard", "9:16"], reels_signature: ["reel premium", "reels premium", "9:16"], intro: ["intro", "intros", ""], miniature: ["miniature", "miniatures", ""], trailer: ["trailer", "trailers", ""], single_cam: ["single cam 4K", "single cam 4K", "16:9"], multicam: ["multicam 4K", "multicam 4K", "16:9"], facecam: ["face cam", "face cam", "16:9"], bundle: ["bundle", "bundles", ""] },
-  en: { podcast: ["podcast episode", "podcast episodes", "16:9"], vsl: ["VSL", "VSLs", "16:9"], reels: ["standard reel", "standard reels", "9:16"], reels_signature: ["premium reel", "premium reels", "9:16"], intro: ["intro", "intros", ""], miniature: ["thumbnail", "thumbnails", ""], trailer: ["trailer", "trailers", ""], single_cam: ["single-cam 4K", "single-cam 4K", "16:9"], multicam: ["multicam 4K", "multicam 4K", "16:9"], facecam: ["face cam", "face cam", "16:9"], bundle: ["bundle", "bundles", ""] },
+  fr: { podcast: ["épisode podcast", "épisodes podcast", "16:9"], vsl: ["VSL", "VSL", "16:9"], reels: ["reel standard", "reels standard", "9:16"], reels_signature: ["reel premium", "reels premium", "9:16"], reels_script: ["reel scripté", "reels scriptés", "9:16"], intro: ["intro", "intros", ""], miniature: ["miniature", "miniatures", ""], trailer: ["trailer", "trailers", ""], single_cam: ["single cam 4K", "single cam 4K", "16:9"], multicam: ["multicam 4K", "multicam 4K", "16:9"], facecam: ["face cam", "face cam", "16:9"], bundle: ["bundle", "bundles", ""] },
+  en: { podcast: ["podcast episode", "podcast episodes", "16:9"], vsl: ["VSL", "VSLs", "16:9"], reels: ["standard reel", "standard reels", "9:16"], reels_signature: ["premium reel", "premium reels", "9:16"], reels_script: ["scripted reel", "scripted reels", "9:16"], intro: ["intro", "intros", ""], miniature: ["thumbnail", "thumbnails", ""], trailer: ["trailer", "trailers", ""], single_cam: ["single-cam 4K", "single-cam 4K", "16:9"], multicam: ["multicam 4K", "multicam 4K", "16:9"], facecam: ["face cam", "face cam", "16:9"], bundle: ["bundle", "bundles", ""] },
 };
 function workToDo(d) {
   const out = [];
@@ -1833,7 +1847,7 @@ function workToDo(d) {
     if ((key === "podcast" || key === "vsl") && d.formule) out.push(`${lang === "fr" ? "formule" : "package"} ${d.formule}`);
   }
   // « Vos vidéos / Options » : libellé de l'offre lu en base (details.items), dans la langue de l'espace
-  for (const [k, n] of Object.entries(d.items || {})) out.push(`${n} × ${offerLabel(k)}`);
+  for (const [k, n] of Object.entries(d.items || {})) if (k !== "reel_scripte") out.push(`${n} × ${offerLabel(k)}`);   // reel_scripte : déjà dit plus haut (« N reels scriptés »)
   return out.join(" · ");
 }
 function autreDemande(v) { return [v.autre_demande, draft.cta === "yes" ? `${t("cta.unit")}${draft.ctaNets ? " : " + draft.ctaNets : ""}` : ""].filter(Boolean).join(" · "); }
@@ -1844,6 +1858,8 @@ function order() {
   const k = draft.offre || "", N = epN(), bundled = !!draft.offre && isBundle(k);
   const lv = (/_(standard|premium)$/.exec(k) || [])[1] || "";
   const items = Object.assign({}, moreQty());   // « Vos vidéos / Options » : { clé d'offre : quantité }
+  // Reels scriptés : chemin générique `items` (price_job additionne quantité × prix de la grille). Jamais dans moreQty (clé de CARD_KEYS) : pas de double compte.
+  if (q.reel_script > 0) items.reel_scripte = q.reel_script;
   /* price_job force la quantité 1 sur single_cam / multicam / facecam / bundle (offers_v1d.sql l.148-165).
      Pour N épisodes, les N−1 suivants passent par le chemin générique `items`, qui ADDITIONNE la quantité
      DANS la ligne existante au lieu d'en créer une deuxième (règle anti-doublon, offers_v1d.sql l.180-197).
@@ -1872,7 +1888,7 @@ function order() {
   }
   if (reelsOnly()) details.reels_only = true;   // produit « Reel » : commande sans épisode
   // Le brief du monteur annonce le nombre RÉEL de reels à produire (inclus compris), la facture non.
-  const brief = Object.assign({}, details, { units: N, reels: n(q.reel_basique), reels_signature: n(q.reel_signature), single_cam: k === "single_cam_4k" ? String(N) : "", multicam: k === "multicam_4k" ? String(N) : "" });
+  const brief = Object.assign({}, details, { units: N, reels: n(q.reel_basique), reels_signature: n(q.reel_signature), reels_script: n(q.reel_script), single_cam: k === "single_cam_4k" ? String(N) : "", multicam: k === "multicam_4k" ? String(N) : "" });
   const own = ownBrief();   // brief fourni : rushes, références, logos et date vides ici, lus par le robot dans le document
   return { project: v.projet.trim(), email: v.email.trim(), contact: v.contact, lang, work_to_do: workToDo(brief), details, rushes_links: own ? [] : linkList("rushes"), references_links: own ? [] : linkList("references"), logos: own ? "" : v.logos, description: v.description, deadline: own ? "" : v.deadline, terms_accepted: $("#terms").checked, terms_text: t("s6.terms") };
 }
