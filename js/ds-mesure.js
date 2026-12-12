@@ -22,7 +22,7 @@
 (function () {
   'use strict';
   if (window.dsGtm) return;
-  var GTM = '';   /* identifiant du conteneur « ds-editing.com », au format GTM-XXXXXXX : vide = rien n'est chargé */
+  var GTM = 'GTM-TBBDF93Z';   /* conteneur « ds-editing.com » (compte Tag Manager « DS Editing », 12/12/2026) ; vide = rien n'est chargé */
   var TTL = 15 * 60 * 1000;   /* une demande gardée plus de 15 min n'est plus comptée */
 
   var get = function (s, k) { try { return window[s].getItem(k); } catch (e) { return null; } };
