@@ -380,8 +380,16 @@
 
     function success(hasFiles, p) {
       state.sent = true;
-      // conversion Google Ads + conversions avancées (e-mail et téléphone, hachés par le tag Google avant l'envoi : lp/ds-gads.js)
-      if (!DEMO) { try { if (window.dsGads && window.dsGads.lead) window.dsGads.lead({ page: page, email: p && p.email, phone: p && p.phone }); } catch (e) {} }
+      // Mesure (12/12/2026, js/ds-mesure.js → Tag Manager : conversion Google Ads, Google Analytics) :
+      // rien en cours d'envoi → page /confirmation/ (adresse à part), la conversion y part une seule fois ;
+      // vidéo encore en cours d'envoi → on reste ici (quitter la page couperait l'envoi) et la conversion part tout de suite.
+      var info = { page: page, path: location.pathname, lang: LANG, email: p && p.email, phone: p && p.phone };
+      if (!uploading()) {
+        if (!DEMO) { try { if (window.dsGtm) window.dsGtm.hold(info); } catch (e) {} }
+        location.href = '/confirmation/?from=' + encodeURIComponent(page) + '&lang=' + LANG;
+        return;
+      }
+      if (!DEMO) { try { if (window.dsGtm) window.dsGtm.lead(info); } catch (e) {} }
       form.hidden = true; var ok = $('.dse-ok'); ok.hidden = false; ok.innerHTML = '';
       ok.appendChild(el('h3', '', T.okTitle)); ok.appendChild(el('p', '', T.okBody));
       if (hasFiles) {

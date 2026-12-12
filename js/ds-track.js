@@ -45,6 +45,11 @@
   /* consentement */
   var consent = function () { return get('localStorage', 'ds_consent') === 'yes'; };
 
+  /* Google Tag Manager (Google Ads + Google Analytics, mode de consentement) : js/ds-mesure.js, une seule fois par page (12/12/2026) */
+  if (!window.dsGtm && !document.querySelector('script[src$="/js/ds-mesure.js"]')) {
+    var gtmJs = document.createElement('script'); gtmJs.src = '/js/ds-mesure.js'; document.head.appendChild(gtmJs);
+  }
+
   /* provenance (premier écran de la session) */
   function source() {
     var saved = get('sessionStorage', 'ds_src'); if (saved) { try { return JSON.parse(saved); } catch (e) {} }
@@ -76,10 +81,10 @@
 
   /* ---------- bannière cookies ---------- */
   var TXT = {
-    en: { t: 'We use cookies for visit statistics, session recordings (anything you type is masked) and to measure our ads (Google Ads).', ok: 'Accept', no: 'Refuse', pol: 'Privacy policy' },
-    fr: { t: 'Nous utilisons des cookies pour les statistiques de visite, l’enregistrement des sessions (ce que vous tapez est masqué) et la mesure de nos publicités (Google Ads).', ok: 'Accepter', no: 'Refuser', pol: 'Politique de confidentialité' },
-    nl: { t: 'We gebruiken cookies voor bezoekstatistieken, sessie-opnames (wat je typt wordt afgeschermd) en om onze advertenties te meten (Google Ads).', ok: 'Accepteren', no: 'Weigeren', pol: 'Privacybeleid' },
-    da: { t: 'Vi bruger cookies til besøgsstatistik, optagelse af sessioner (det, du skriver, skjules) og til at måle vores annoncer (Google Ads).', ok: 'Accepter', no: 'Afvis', pol: 'Privatlivspolitik' }
+    en: { t: 'We use cookies for visit statistics, session recordings (anything you type is masked) and to measure our ads (Google Ads, Google Analytics).', ok: 'Accept', no: 'Refuse', pol: 'Privacy policy' },
+    fr: { t: 'Nous utilisons des cookies pour les statistiques de visite, l’enregistrement des sessions (ce que vous tapez est masqué) et la mesure de nos publicités (Google Ads, Google Analytics).', ok: 'Accepter', no: 'Refuser', pol: 'Politique de confidentialité' },
+    nl: { t: 'We gebruiken cookies voor bezoekstatistieken, sessie-opnames (wat je typt wordt afgeschermd) en om onze advertenties te meten (Google Ads, Google Analytics).', ok: 'Accepteren', no: 'Weigeren', pol: 'Privacybeleid' },
+    da: { t: 'Vi bruger cookies til besøgsstatistik, optagelse af sessioner (det, du skriver, skjules) og til at måle vores annoncer (Google Ads, Google Analytics).', ok: 'Accepter', no: 'Afvis', pol: 'Privatlivspolitik' }
   };
   var bar = null;
   function paintBar() {
@@ -102,6 +107,7 @@
   window.addEventListener('resize', ckh);
   function decide(v) {
     put('localStorage', 'ds_consent', v); put('localStorage', 'ds_consent_at', new Date().toISOString());
+    try { if (window.dsGtm) window.dsGtm.consent(v === 'yes'); } catch (e) {}   /* Google Ads + Analytics : « update » du mode de consentement */
     if (bar) { bar.classList.remove('in'); setTimeout(function () { bar.hidden = true; }, 300); }
     if (v === 'yes') { loadPosthog(); dirty = true; frise(); }
     else {

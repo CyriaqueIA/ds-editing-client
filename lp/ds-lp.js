@@ -5,7 +5,7 @@
    2. Accordéon FAQ (.fq)
    3. Mémoire du clic publicitaire (gclid + utm) sur toute la session
    4. Formulaire → FormSubmit (contact@) + CRM interne (dsTrack.lead) + conversion Google Ads
-   Le tag Google n'est chargé que si window.DS_GADS.id est rempli (voir lp/ds-gads.js).
+   Mesure Google Ads et Google Analytics : Tag Manager, voir js/ds-mesure.js (12/12/2026).
    ============================================================ */
 (function () {
   'use strict';

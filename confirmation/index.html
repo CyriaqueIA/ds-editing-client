@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en" class="lang-ok">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#050607">
+<title>Request received · DS Editing</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="/ds-media/logo.png">
+<link rel="apple-touch-icon" href="/ds-media/logo.png">
+<link rel="stylesheet" href="/css/ds-site.css">
+<link rel="stylesheet" href="/css/ds-atv.css">
+<link rel="stylesheet" href="/css/ds-themes.css">
+<link rel="stylesheet" href="/css/ds-chrome.css">
+<link rel="stylesheet" href="/css/ds-consent.css">
+<script>window.__DS_TWEAKS__={"accent":"white","style":"atv","motion":false,"logo":"rec"};
+window.DS_POSTHOG={key:"phc_w45PRxEUceX65owmCK38DkQ3y8aRCHigUBKvDfyTAisi",host:"https://eu.i.posthog.com"};</script>
+<!-- ============================================================
+     /confirmation/ : page ouverte après une demande de montage offert (js/ds-essai.js, 12/12/2026).
+     Adresse à part pour que Google Ads et Google Analytics mesurent les demandes (Tag Manager, js/ds-mesure.js).
+     La conversion n'est comptée qu'une fois, et seulement si la demande vient d'être envoyée depuis le site
+     (sessionStorage ds_lead) : un rechargement ou une visite directe ne compte rien.
+     ?lang=fr|en choisit la langue ; ?from=<page> dit d'où vient la demande (lu par Google Analytics dans l'adresse).
+     Si une vidéo est encore en cours d'envoi, la personne reste sur sa page (sinon l'envoi serait coupé) : la conversion
+     part de là-bas (dsGtm.lead), sans passer par ici.
+     ============================================================ -->
+<script src="/js/ds-mesure.js"></script>
+<style>
+.cf-wrap{min-height:calc(100vh - 160px);display:grid;align-items:center;padding-top:clamp(48px,9vw,120px);padding-bottom:clamp(48px,9vw,120px)}
+.cf-box{max-width:680px}
+.cf-box h1{font-size:clamp(40px,6vw,76px);line-height:1.02;letter-spacing:-.03em;margin:0 0 20px}
+.cf-box p.lead{color:#9AA3AD;font-size:clamp(17px,1.6vw,20px);line-height:1.55;margin:0 0 34px}
+.cf-steps{list-style:none;padding:0;margin:0 0 38px;display:grid;gap:14px}
+.cf-steps li{display:flex;gap:12px;align-items:flex-start;font-size:16px;line-height:1.5}
+.cf-steps li b{display:block;font-weight:600}
+.cf-steps li span.tick{flex:0 0 22px;width:22px;height:22px;border-radius:50%;background:#F5F5F1;color:#050607;display:grid;place-items:center;font-size:12px;font-weight:700;margin-top:2px}
+.cf-steps li div{color:#9AA3AD}
+.cf-steps li div b{color:#F5F5F1}
+.cf-meta{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center}
+.cf-meta a.mail{color:#9AA3AD}
+.lp-nav .nav-in{justify-content:space-between}
+.lp-foot{padding:40px 0;border-top:1px solid rgba(255,255,255,.08);color:#6F7883;font-size:13px}
+</style>
+</head>
+
+<body class="atv" data-logo="rec">
+
+<header class="nav lp-nav" id="nav" style="position:sticky;top:0">
+<div class="wrap nav-in">
+<a class="logo" href="/" aria-label="DS Editing"><span class="lv lv-rec"><i></i>DS<em>Editing</em></span></a>
+</div>
+</header>
+
+<main class="wrap cf-wrap">
+<div class="cf-box">
+<h1 data-t="title">Thanks, we got it.</h1>
+<p class="lead" data-t="body">A member of the team will get back to you within 24 hours, 7 days a week.</p>
+<ul class="cf-steps">
+<li><span class="tick">✓</span><div><b data-t="s1b">Reply within 24 hours</b><span data-t="s1">From a human, with a delivery date.</span></div></li>
+<li><span class="tick">✓</span><div><b data-t="s2b">Your footage stays yours</b><span data-t="s2">Private storage, deleted on request, NDA on ask.</span></div></li>
+</ul>
+<div class="cf-meta">
+<a class="btn btn-ac" href="/" id="cf-back" data-t="back">Back to the site</a>
+<a class="mail" href="mailto:contact@ds-editing.com">contact@ds-editing.com</a>
+</div>
+</div>
+</main>
+
+<footer class="wrap">
+<div class="lp-foot"><span>© 2026 DS Editing · Canggu, Bali</span></div>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+  var T = {
+    fr: { title: 'Merci, c’est reçu.', body: 'Un membre de l’équipe vous répond sous 24 h, du lundi au dimanche.',
+      s1b: 'Réponse sous 24 h', s1: 'Par une vraie personne, avec une date de livraison.',
+      s2b: 'Vos fichiers restent à vous', s2: 'Stockage privé, supprimés sur demande, NDA si besoin.',
+      back: 'Retour au site', doc: 'Demande reçue · DS Editing' }
+  };
+  /* la demande qui vient d'être envoyée (une seule fois) → événement ds_lead pour Tag Manager */
+  var l = null; try { l = window.dsGtm ? window.dsGtm.release() : null; } catch (e) { l = null; }
+  var q = new URLSearchParams(location.search);
+  var lang = (l && l.lang) || q.get('lang') || '';
+  if (lang === 'fr' && T.fr) {
+    document.documentElement.lang = 'fr';
+    Array.prototype.forEach.call(document.querySelectorAll('[data-t]'), function (n) { var v = T.fr[n.getAttribute('data-t')]; if (v) n.textContent = v; });
+    document.title = T.fr.doc;
+  }
+  /* retour : la page d'où vient la demande, sinon l'accueil */
+  var path = l && l.path;
+  if (path && /^\/[A-Za-z0-9\/._-]*$/.test(path)) document.getElementById('cf-back').href = path;
+})();
+</script>
+<script src="/js/ds-track.js"></script>
+</body>
+</html>
