@@ -34,7 +34,8 @@
   var consent = function () { return get('localStorage', 'ds_consent') === 'yes'; };
   function signals(granted) {
     var v = granted ? 'granted' : 'denied';
-    return { ad_storage: v, ad_user_data: v, ad_personalization: v, analytics_storage: v };
+    /* ad_personalization toujours refusé : pas de reciblage publicitaire (la page Confidentialité n'en parle pas) */
+    return { ad_storage: v, ad_user_data: v, ad_personalization: 'denied', analytics_storage: v };
   }
   function setConsent(granted) { gtag('consent', 'update', signals(granted)); }
 
