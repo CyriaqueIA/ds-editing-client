@@ -1,0 +1,31 @@
+/* DS Editing — pages d'arrivée Google Ads v2 (lp/*-v2) : la bannière cookies (js/ds-track.js, css/ds-consent.css)
+   ne doit jamais cacher le formulaire « Montage offert », qui est à droite sur ordinateur.
+   Sur ordinateur (2 colonnes, plus de 980 px), la bannière se pose en bas à gauche, à la largeur du texte de gauche,
+   texte au-dessus et boutons dessous (Accepter et Refuser gardent la même taille).
+   Sur téléphone et tablette (1 colonne), rien ne change. 15/12/2026. */
+(function () {
+  var st = document.createElement('style');
+  st.textContent =
+    '.ckbar.ck-left{transform:translateY(16px);flex-direction:column;align-items:stretch;gap:12px;padding:14px 16px}' +
+    '.ckbar.ck-left.in{transform:none}' +
+    '.ckbar.ck-left .ck-b button{flex:1}' +
+    /* le bandeau collant (#sticky) n'est jamais montré sur ces pages, mais css/ds-consent.css le remonte au-dessus de la bannière :
+       caché tant qu'il n'a pas la classe show, sinon il dépasse et passe sur le formulaire */
+    '.sticky:not(.show){visibility:hidden}';
+  document.head.appendChild(st);
+
+  var mq = window.matchMedia('(min-width:981px)');
+  function fit() {
+    var b = document.querySelector('.ckbar'), c = document.querySelector('.lph-intro');
+    if (!b || !c) return;
+    if (!mq.matches) { b.classList.remove('ck-left'); b.style.left = ''; b.style.width = ''; return; }
+    var r = c.getBoundingClientRect();
+    b.classList.add('ck-left');
+    b.style.left = Math.round(r.left) + 'px';
+    b.style.width = Math.round(Math.min(r.width, 600)) + 'px';
+  }
+  /* la bannière est ajoutée au body par js/ds-track.js : on la place dès qu'elle arrive */
+  new MutationObserver(fit).observe(document.body, { childList: true });
+  window.addEventListener('resize', fit);
+  fit();
+})();
