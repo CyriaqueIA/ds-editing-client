@@ -9,7 +9,7 @@
 // ============================================================
 window.DS_PORTFOLIO = Object.assign(window.DS_PORTFOLIO || {}, {
   // Prix par type et par formule, affichés dans le portfolio PRIVÉ seulement (maquette validée par Cyriaque le 01/10/2026 : prix du marché quantifié).
-  // Hors taxes, par vidéo livrée. Écrire le texte tel qu'il doit apparaître ; vide = « Sur devis ».
+  // TTC (prix clients, décision du 11/11/2026), par vidéo livrée. Écrire le texte tel qu'il doit apparaître ; vide = « Sur devis ».
   // `unique` = une seule formule pour ce type (un seul onglet « Formule unique », toutes ses vidéos ensemble).
   // Jamais de prix dans la colonne de gauche (demande de Cyriaque).
   // 07/11/2026 : Cyriaque choisit la grille My Studio (= grille v2 de la plateforme du 07/10, Vault « Offre et tarifs »)
