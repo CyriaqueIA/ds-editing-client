@@ -50,7 +50,7 @@ window.DS_PORTFOLIO = {
 
   // Parcours d'ouverture du portfolio privé (cadrage Waalaxy du 07/11/2026) :
   // 1) pop-up témoignage vidéo, 2) « Voir les tarifs », 3) « On a un cadeau pour vous » (numéro + nom du podcast),
-  // 4) révélation « premier montage offert » + prix barrés (la grille `prices` ci-dessous, même si hidePrices = true).
+  // 4) révélation « premier montage offert » + prix barrés (la grille `prices` de client/prix.js, chargée à ce moment-là, même si hidePrices = true).
   // Le cadeau n'est jamais nommé avant la saisie du numéro. `gift: null` = parcours coupé, page comme avant.
   // `src` / `poster` : mp4 hébergé sur le site (cadrage 9:16 propre), par langue ; une langue absente reprend la version FR.
   // `video` : lecteur Drive, utilisé seulement si `src` est vide.
@@ -121,40 +121,12 @@ window.DS_PORTFOLIO = {
   // La scène disparaît d'elle-même dès qu'une vidéo du type arrive du Drive.
   soon: ["ia", "youtube-docu"],
 
-  // Prix par type et par formule, affichés dans le portfolio PRIVÉ seulement (maquette validée par Cyriaque le 01/10/2026 : prix du marché quantifié).
-  // Hors taxes, par vidéo livrée. Écrire le texte tel qu'il doit apparaître ; vide = « Sur devis ».
-  // `unique` = une seule formule pour ce type (un seul onglet « Formule unique », toutes ses vidéos ensemble).
-  // Jamais de prix dans la colonne de gauche (demande de Cyriaque).
-  // 07/11/2026 : Cyriaque choisit la grille My Studio (= grille v2 de la plateforme du 07/10, Vault « Offre et tarifs »)
-  // pour les prix barrés du parcours cadeau. Pas de palier Signature dans cette grille → « Sur devis ».
-  // VSL : la grille a Standard 59 € / Premium 179 € ; le portfolio n'a qu'une formule VSL → prix Standard affiché.
-  // YouTube & Docu : absent de la grille → « Sur devis ». Anciens prix (maquette 01/10) : 119/199/279, reels 19/29/45, VSL 49, trailers 49, miniatures 25, YouTube 99/169/239.
-  prices: {
-    "podcast-interview": { standard: "129 €", premium: "209 €", signature: "" },
-    "vsl": { unique: "59 €" },
-    "reels-shorts": { standard: "14,90 €", premium: "24,90 €", signature: "" },
-    "trailers": { unique: "34 €" },
-    "miniatures": { unique: "12 €" },
-    "youtube-docu": { standard: "", premium: "", signature: "" },
-    "ia": { standard: "", premium: "", signature: "" },
-  },
+  // Types à formule unique (un seul onglet « Formule unique », toutes leurs vidéos ensemble). Sans prix : la grille est dans client/prix.js.
+  uniqueTypes: ["vsl", "trailers", "miniatures"],
 
-  // Prix affichés quand la page est en anglais (24/11/2026, demande de Cyriaque) : même grille que `prices`, en dollars
-  // (Vault « Offre et tarifs », 1 € = 1,163 $). Absent = la page anglaise affiche `prices`.
-  pricesEn: {
-    "podcast-interview": { standard: "$150", premium: "$243", signature: "" },
-    "vsl": { unique: "From $69" }, // il existe aussi un VSL Premium ($208) : « From », choix de Cyriaque le 24/11
-    "reels-shorts": { standard: "$17.50", premium: "$29", signature: "" },
-    "trailers": { unique: "$39.50" },
-    "miniatures": { unique: "$14" },
-    "youtube-docu": { standard: "", premium: "", signature: "" },
-    "ia": { standard: "", premium: "", signature: "" },
-  },
-  // Pack épisode + 3 reels, rappelé sous la formule Podcast avec un lien « prix directs » (?prices=1, voir portfolio.html).
-  bundles: {
-    fr: { standard: "149 €", premium: "229 €" },
-    en: { standard: "$173", premium: "$266" },
-  },
+  // 16/12/2026 (Cyriaque : « que si les clients donnent le numéro ») : les grilles de prix (€ et $) et les packs ne sont PLUS ici,
+  // mais dans client/prix.js, que portfolio.html ne charge qu'au moment de montrer des prix : après la saisie du numéro,
+  // ou d'emblée sur les liens « prix directs » (?prices=1, entrées referrals avec prices: true). Jamais sur ?r= sans prices ni ?p=.
 
   // Studios et créateurs qui nous confient leurs montages (section « Ils nous font confiance »).
   // `ok: true` = affiché. Logo dans assets/clients/. Cliquer sur un studio ouvre ses vidéos (items dont studio = name).

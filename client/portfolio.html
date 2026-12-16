@@ -283,7 +283,7 @@
 <div class="gift" id="gift" role="dialog" aria-modal="true" aria-labelledby="giftTitle"><div class="box" id="giftBox"></div></div>
 <div class="sp" id="sp" role="dialog" aria-modal="true" aria-labelledby="spTitle"><div class="box"><div class="sp-head" id="spHead"></div><div id="spGrid"></div></div></div>
 
-<script src="portfolio.js?v=23"></script>
+<script src="portfolio.js?v=24"></script>
 <script src="previews.js?v=13"></script>
 <script src="prospects.js?v=1"></script>
 <script>
@@ -386,6 +386,14 @@
   const RFP = !!(RF && RF.prices);
   const DIRECT = (params.get("prices") === "1" && !params.has("r") && !params.has("p")) || RFP;
   let unlocked = !DIRECT && !!G && store.get() === "1";
+  // Prix (client/prix.js, 16/12/2026, Cyriaque : « que si les clients donnent le numéro ») : la grille n'est chargée que si la page doit
+  // montrer des prix (numéro donné, ou lien « prix directs »). Jamais sur ?r= sans prices ni sur ?p=. Tant qu'elle n'est pas là : aucun prix affiché.
+  const pricesHidden = () => !!PR || (!!RF && !RFP) || (P.hidePrices && !unlocked && !DIRECT);
+  let prixP = null;
+  function loadPrix() {
+    if (P.prices || pricesHidden()) return Promise.resolve(false);
+    return prixP || (prixP = new Promise((ok) => { const s = document.createElement("script"); s.src = "prix.js?v=1"; s.onload = () => ok(true); s.onerror = () => { prixP = null; ok(false); }; document.head.appendChild(s); }));
+  }
   // Envoi du contact : Supabase site_lead_add (kind « gift », alerte Telegram + CRM) et copie e-mail FormSubmit.
   // Jamais depuis un serveur local (localhost / 127.0.0.1 / fichier) : on journalise seulement, pour tester sans écrire en base.
   const LOCAL = !location.hostname || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
@@ -465,7 +473,7 @@
         if (fPodcast && !podcast) { err.textContent = t.errPodcast; fPodcast.focus(); return; }
         if (fEmail && !emailOk(email)) { err.textContent = t.errEmail; fEmail.focus(); return; }
         err.textContent = ""; btn.disabled = true; btn.textContent = t.sending;
-        sendLead(phone, podcast, email).finally(() => { unlocked = true; store.set("1"); render(); giftOpen(3, { phone, podcast }); });
+        sendLead(phone, podcast, email).finally(() => { unlocked = true; store.set("1"); render(); giftOpen(3, { phone, podcast }); loadPrix().then((x) => x && render()); });
       });
       if (PR && PR.brand && form.elements.namedItem("podcast")) form.elements.namedItem("podcast").value = PR.brand;
       setTimeout(() => form.phone.focus(), 50);
@@ -487,30 +495,30 @@
     $("#types").querySelectorAll("[data-type]").forEach((el) => el.addEventListener("click", () => { type = el.dataset.type; render(); }));
     const ty = P.types.find((x) => x.slug === type);
     $("#typeTitle").textContent = ty[lang][0]; $("#typeSub").textContent = ty[lang][1];
-    const prices = ((lang === "en" && P.pricesEn) || P.prices)[type] || {};
+    const prices = ((lang === "en" && P.pricesEn) || P.prices || {})[type] || {};
     // portfolio.js → hidePrices : aucun prix nulle part (onglets, description, pied, scène « bientôt »)
     // … sauf une fois le cadeau débloqué (parcours gift) : les prix s'affichent, barrés, avec « 1er montage offert »
-    const hide = !!PR || (!!RF && !RFP) || (P.hidePrices && !unlocked && !DIRECT); // portfolio perso et recommandés : jamais de prix (prix en visio), sauf `prices: true`
+    const hide = pricesHidden() || !P.prices; // portfolio perso et recommandés : jamais de prix (prix en visio), sauf `prices: true` ; grille pas encore chargée : rien
     renderProspect(); renderTrust(); renderUpsell();
     const show = (p) => (hide ? "" : p);
     const fmt = (p) => (unlocked ? `<s>${esc(p)}</s>` : esc(p));
     // Formules visibles pour ce type (portfolio.js → hiddenTiers) ; si la formule courante est masquée, on repart sur la première
     const tiers = P.tiers.filter((ti) => !((P.hiddenTiers || {})[type] || []).includes(ti.slug));
     if (!tiers.some((ti) => ti.slug === tier)) tier = tiers[0].slug;
-    // Type à formule unique (portfolio.js → prices[type].unique) : un seul onglet « Formule unique », toutes ses vidéos ensemble.
+    // Type à formule unique (portfolio.js → uniqueTypes ; prix dans prix.js → prices[type].unique) : un seul onglet « Formule unique », toutes ses vidéos ensemble.
     // Type sans formules ni prix unique : pas d'onglets, toutes les vidéos.
     // Type fusionné (types[].also, ex. Ads / VSL) : tant qu'une de ses vidéos n'a pas de formule, tout s'affiche dans une seule grille
-    const unique = prices.unique || "";
+    const uPrice = prices.unique || "", unique = !!uPrice || (P.uniqueTypes || []).includes(type); // formule unique, même sans grille chargée
     const ofType = (P.items || []).filter((it) => typeOf(it.cat) === ty && (unique || tiers.some((ti) => ti.slug === it.tier || !it.tier)));
     const tiered = !unique && ofType.some((it) => it.tier) && !(ty.also && ofType.some((it) => !it.tier));
     // Type sans aucun exemple et listé dans portfolio.js → soon : scène animée à la place de la grille (disparaît dès qu'une vidéo arrive du Drive)
     const soon = (P.soon || []).includes(type) && ofType.length === 0;
-    const price = show(unique || prices[tier] || "");
+    const price = show(unique ? uPrice : prices[tier] || "");
     // Prix directs : sans « hors taxes » (prix clients TTC, décision du 11/11) et avec le pack épisode + 3 reels
     const bundle = DIRECT && type === "podcast-interview" ? ((P.bundles || {})[lang] || {})[tier] || "" : "";
     $("#tiers").hidden = $("#tierDesc").hidden = !unique && !tiered && !soon && ofType.length > 0;
     $("#tiers").innerHTML = unique
-      ? `<div class="tier active unique"><b>${t.unique}</b>${hide ? "" : `<span>${fmt(unique)}${unlocked ? `<i class="free">${t.free}</i>` : ""}</span>`}</div>`
+      ? `<div class="tier active unique"><b>${t.unique}</b>${hide ? "" : `<span>${uPrice ? fmt(uPrice) : t.quote}${unlocked && uPrice ? `<i class="free">${t.free}</i>` : ""}</span>`}</div>`
       : tiers.map((ti) => `<div class="tier ${ti.slug === tier ? "active" : ""}" data-tier="${ti.slug}"><b>${ti[lang][0]}</b>${hide ? "" : `<span>${prices[ti.slug] ? fmt(prices[ti.slug]) : t.quote}${unlocked && prices[ti.slug] ? `<i class="free">${t.free}</i>` : ""}</span>`}</div>`).join("");
     $("#tiers").querySelectorAll("[data-tier]").forEach((el) => el.addEventListener("click", () => { tier = el.dataset.tier; render(); }));
     $("#tierDesc").innerHTML = `${unique ? t.uniqueDesc : esc(tiers.find((x) => x.slug === tier)[lang][1])}${price ? ` <em>${fmt(price)}</em> ${DIRECT ? t.perVideoDirect : t.perVideo}.${bundle ? ` ${t.bundle} <em>${esc(bundle)}</em>.` : ""}${unlocked || RFP ? ` <span class="free">${t.free}.</span>` : ""}` : RF && unlocked && !ASK ? ` <span class="free">${t.free}.</span>` : ""}`; // parrain « tarifs » : aucun cadeau annoncé
@@ -654,6 +662,7 @@
   $("#grid").addEventListener("click", (e) => { if (e.target.closest("[data-ask]")) giftOpen(2); });
   render();
   if (G && !unlocked && params.get("gift") !== "0" && !PR) giftOpen(1); // portfolio perso : pas de pop-up par-dessus sa démo
+  loadPrix().then((x) => x && render()); // prix directs ou numéro déjà donné sur ce navigateur : la grille arrive, la page se redessine
 })();
 </script>
 <script src="/js/ds-track.js"></script>
