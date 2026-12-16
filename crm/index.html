@@ -861,27 +861,31 @@ function vSoon(key) {
    Lecture seule : rien n'est modifié ici. 30 derniers jours (limite de la fonction en base).
    11/12/2026 : + les demandes de montage offert (js/ds-essai.js, essai_requests) avec le clic pub et le parcours du visiteur
    (texte construit en base par site_parcours_text, parcours_google_ads_v1.sql). Sans cette migration, data.essais est absent : rien ne change. */
-const SITE = { state: "idle", leads: [], essais: [], err: "" };
+// 16/12/2026 : + « Liens parrains » (site_ref_stats, parrains_tarifs_v1.sql) : visites et demandes par lien ?r=<parrain>, cumulées depuis le début.
+//   Sans cette migration, la fonction n'existe pas : le tableau ne s'affiche pas, rien d'autre ne change.
+const SITE = { state: "idle", leads: [], essais: [], refs: null, err: "" };
 async function loadSite() {
-  const { data, error } = await sb.rpc("site_visits_feed", { p_days: 30 });
+  const [{ data, error }, rs] = await Promise.all([sb.rpc("site_visits_feed", { p_days: 30 }), sb.rpc("site_ref_stats", { p_days: 30 })]);
   if (error) { SITE.state = "err"; SITE.err = error.message || String(error); }
   else { SITE.state = "ok"; SITE.leads = (data && data.leads) || []; SITE.essais = (data && data.essais) || []; }
+  SITE.refs = rs && !rs.error && Array.isArray(rs.data) ? rs.data : null;
   if (S.me && S.tab === "site") render();
 }
 function siteOrigin(l) {
   const m = (l.message || "").match(/^--- (.+?) ---$/m);   // posé par les pages d'arrivée : « --- GOOGLE ADS · studios --- »
   if (m) return m[1];
+  if (l.kind === "tarifs") return T("Parrain · ", "Referrer · ") + (l.ref || "?");
   return l.kind === "gift" ? T("Portfolio · cadeau", "Portfolio · gift") : l.kind === "portfolio" ? T("Portfolio · demande", "Portfolio · request") : T("Site · formulaire", "Website · form");
 }
 function vSite() {
   if (SITE.state === "idle") { SITE.state = "loading"; loadSite(); }
-  const kind = { contact: T("Formulaire", "Form"), portfolio: T("Demande de portfolio", "Portfolio request"), gift: T("Cadeau débloqué", "Gift unlocked") };
+  const kind = { contact: T("Formulaire", "Form"), portfolio: T("Demande de portfolio", "Portfolio request"), gift: T("Cadeau débloqué", "Gift unlocked"), tarifs: T("Demande de tarifs", "Pricing request") };
   const when = (iso) => { const x = new Date(iso); return frDate(iso) + " · " + p2(x.getHours()) + ":" + p2(x.getMinutes()); };
   const card = (l) => {
     const msg = (l.message || "").trim();
     return h("div", { class: "box" }, [
       h("div", { style: "display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between" }, [
-        h("b", { text: l.name || l.studio || T("Sans nom", "No name") }),
+        h("b", { text: l.name || l.studio || (l.kind === "tarifs" && l.email) || T("Sans nom", "No name") }),
         h("span", { style: "display:flex;gap:6px;flex-wrap:wrap" }, [h("span", { class: "pill", text: siteOrigin(l) }), l.country ? h("span", { class: "pill", text: l.country }) : null]),
       ]),
       h("div", { class: "muted small", text: [when(l.created_at), kind[l.kind] || l.kind, l.name && l.studio ? l.studio : null, l.project_type].filter(Boolean).join(" · ") }),
@@ -935,7 +939,21 @@ function vSite() {
       ]),
     ]),
     h("p", { class: "muted small", text: T("Formulaires et demandes de montage offert du site et des pages de pub Google Ads, avec le parcours du visiteur (mot-clé, pages, vidéos, étapes du formulaire). Lecture seule. Chaque demande déclenche aussi l'alerte Telegram.", "Forms and free-edit requests from the website and the Google Ads landing pages, with the visitor journey (keyword, pages, videos, form steps). Read-only. Each request also triggers the Telegram alert.") }),
+    refsBlock(),
     body,
+  ]);
+}
+// Liens parrains (portfolio ?r=<parrain>) : une ligne par parrain. Visite = au moins 20 s sur la page (comme toutes les visites du site), équipe exclue.
+function refsBlock() {
+  if (!SITE.refs || !SITE.refs.length) return null;
+  const n = (x) => String(x || 0);
+  return h("div", { style: "display:flex;flex-direction:column;gap:6px" }, [
+    h("b", { text: T("Liens parrains", "Referral links") }),
+    h("div", { class: "tw" }, [h("table", null, [
+      h("thead", null, [h("tr", null, [T("Parrain (r=)", "Referrer (r=)"), T("Visites 30 j", "Visits 30 d"), T("Demandes 30 j", "Requests 30 d"), T("Visites (total)", "Visits (total)"), T("Demandes (total)", "Requests (total)"), T("Dernière activité", "Last activity")].map((x) => h("th", { text: x })))]),
+      h("tbody", null, SITE.refs.map((r) => h("tr", { style: "cursor:default" }, [h("td", { text: r.ref }), h("td", { text: n(r.visits_days) }), h("td", { text: n(r.requests_days) }), h("td", { text: n(r.visits_total) }), h("td", { text: n(r.requests_total) }), h("td", { class: "nw muted", text: r.last_day ? frDate(r.last_day) : "" })]))),
+    ])]),
+    h("p", { class: "muted small", text: T("Visite = au moins 20 s sur la page, équipe exclue. Totaux comptés depuis l'application de parrains_tarifs_v1.sql (les 30 jours d'avant repris au départ).", "Visit = at least 20 s on the page, team excluded. Totals counted since parrains_tarifs_v1.sql was applied (the 30 days before were carried over).") }),
   ]);
 }
 const VIEWS = { site: vSite, jour: vJour, fiches: vFiches, tunnel: vTunnel, clients: vClients, mail: () => vSoon("mail"), chiffres: vChiffres, bot: () => vSoon("bot"), tele: vTele };

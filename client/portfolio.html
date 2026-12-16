@@ -283,7 +283,7 @@
 <div class="gift" id="gift" role="dialog" aria-modal="true" aria-labelledby="giftTitle"><div class="box" id="giftBox"></div></div>
 <div class="sp" id="sp" role="dialog" aria-modal="true" aria-labelledby="spTitle"><div class="box"><div class="sp-head" id="spHead"></div><div id="spGrid"></div></div></div>
 
-<script src="portfolio.js?v=22"></script>
+<script src="portfolio.js?v=23"></script>
 <script src="previews.js?v=13"></script>
 <script src="prospects.js?v=1"></script>
 <script>
@@ -341,6 +341,19 @@
       email: "Your email", emailPh: "you@studio.com", errEmail: "That email doesn't look valid.", g2Note: "We'll only contact you about your gift.",
       g3Text: "We'll call you at {phone} to get your first edit started.", g3Btn: "See our work" }, RF.gift?.en || {});
   }
+  // Parrain revendeur (portfolio.js → referrals, `ask: "tarifs"`, 16/12/2026) : ni prix ni cadeau, « Recevoir nos tarifs » (WhatsApp + e-mail).
+  // Aucun e-mail automatique : les tarifs partent à la main, sous 24 h.
+  const ASK = !!(RF && RF.ask === "tarifs");
+  if (ASK) {
+    Object.assign(T.fr, { g1Btn: "Recevoir nos tarifs", g2Title: "Recevoir nos tarifs", g2Text: "Laissez votre WhatsApp et votre e-mail : on vous envoie nos tarifs.",
+      phone: "Votre WhatsApp", phonePh: "+33 6 12 34 56 78", emailPh: "vous@exemple.com", g2Btn: "Recevoir les tarifs", g2Note: "On vous répond par e-mail avec nos tarifs.",
+      g3Kicker: "Demande reçue", g3Title: "Merci, c'est noté.", g3Text: "Vous recevrez nos tarifs par e-mail sous 24 h.", g3Btn: "Voir nos réalisations",
+      soonText: "Nos exemples {type} arrivent.", soonBtn: "Recevoir nos tarifs" });
+    Object.assign(T.en, { g1Btn: "Get our pricing", g2Title: "Get our pricing", g2Text: "Leave your WhatsApp and email: we'll send you our pricing.",
+      phone: "Your WhatsApp", phonePh: "+61 412 345 678", emailPh: "you@agency.com", g2Btn: "Send me the pricing", g2Note: "We reply by email with our pricing.",
+      g3Kicker: "Request received", g3Title: "Thanks, you're all set.", g3Text: "You'll receive our pricing by email within 24 hours.", g3Btn: "See our work",
+      soonText: "Our {type} examples are on their way.", soonBtn: "Get our pricing" });
+  }
   // Portfolio personnalisé (client/prospects.js, ?p=<slug>) : français + tutoiement, ouverture sur les reels, prix toujours masqués
   const PR = (window.DS_PROSPECTS || {})[params.get("p")] || null;
   if (PR) {
@@ -363,7 +376,9 @@
   // Déjà débloqué sur cet appareil (localStorage ds_gift = "1", aucune donnée perso stockée) : pas de pop-up, prix barrés directement.
   // ?gift=0 dans le lien : parcours coupé (ex. lien envoyé à un client actif). ?gift=reset : rejoue le parcours (tests).
   const G = P.gift || null;
-  const store = { get: () => { try { return localStorage.getItem("ds_gift"); } catch { return null; } }, set: (v) => { try { v == null ? localStorage.removeItem("ds_gift") : localStorage.setItem("ds_gift", v); } catch {} } };
+  // Lien parrain « tarifs » : sa propre clé (un cadeau débloqué ailleurs sur cet appareil ne cache pas « Recevoir nos tarifs »)
+  const SK = ASK ? "ds_tarifs" : "ds_gift";
+  const store = { get: () => { try { return localStorage.getItem(SK); } catch { return null; } }, set: (v) => { try { v == null ? localStorage.removeItem(SK) : localStorage.setItem(SK, v); } catch {} } };
   if (params.get("gift") === "reset") store.set(null);
   // ?prices=1 (24/11/2026) : prix directs, sans numéro à laisser. Témoignage, puis « Voir les tarifs » ferme la pop-up sur les prix (non barrés).
   // Sans effet sur les portfolios recommandés (?r=) et personnalisés (?p=), qui ne montrent jamais de prix…
@@ -377,14 +392,22 @@
   const RPC = "https://xkanmjlpysxpohsuqvwg.supabase.co/rest/v1/rpc/site_lead_add", SB_KEY = "sb_publishable_lIZtV_WtN5NcGSb0dnfaiQ_AgKYBIVa"; // clé publique (anon), règles dans la RPC
   function sendLead(phone, podcast, email) {
     const vt = (() => { try { return sessionStorage.getItem("ds_visit_started") === "1" && localStorage.getItem("ds_team") !== "1" ? sessionStorage.getItem("ds_visit") : null; } catch { return null; } })(); // relie le lead à la visite (js/ds-track.js)
-    const p = RF
+    // Parrain « tarifs » : kind « tarifs » + ref (parrains_tarifs_v1.sql). 1re ligne « --- PARRAIN · … --- » = pastille de l'onglet « Demandes du site » du CRM.
+    const p = ASK
+      ? { kind: "tarifs", ref: params.get("r"), phone, email, project_type: "tarifs", lang, visit_token: vt, message: `--- PARRAIN · ${RF.by.toUpperCase()} ---\nDemande de tarifs depuis le portfolio du parrain ${RF.by} (r=${params.get("r")}). Tarifs à envoyer par e-mail sous 24 h. WhatsApp : ${phone}` }
+      : RF
       ? { kind: "gift", phone, email, project_type: "podcast", lang, visit_token: vt, message: `${RF.label ? "Portfolio " + RF.label.fr : "Portfolio recommandé par " + RF.by} (r=${params.get("r")}) : cadeau débloqué (${RF.gift ? "semaine de montage offerte" : "1er montage offert"}).` }
       : PR
       ? { kind: "gift", phone, studio: podcast, project_type: "reels", lang, visit_token: vt, message: `Portfolio perso ${PR.name} (${params.get("p")}) : cadeau débloqué (1er montage offert). Chaîne : ${podcast}` }
       : { kind: "gift", phone, studio: podcast, project_type: "podcast", lang, visit_token: vt, message: `Portfolio privé : cadeau débloqué (1er montage offert). Podcast : ${podcast}` };
     if (LOCAL) { console.info("[gift] envoi simulé (serveur local) :", p); return Promise.resolve(); }
-    const a = fetch(RPC, { method: "POST", keepalive: true, headers: { apikey: SB_KEY, "Content-Type": "application/json" }, body: JSON.stringify({ p }) }).catch(() => {});
-    const mail = RF
+    const post = (q) => fetch(RPC, { method: "POST", keepalive: true, headers: { apikey: SB_KEY, "Content-Type": "application/json" }, body: JSON.stringify({ p: q }) })
+      .then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    // Repli : tant que parrains_tarifs_v1.sql n'est pas appliqué, la base refuse « tarifs » ; la demande repart en « gift » (même message), rien n'est perdu.
+    const a = post(p).then((j) => (ASK && !(j && j.ok) ? post({ ...p, kind: "gift" }) : j));
+    const mail = ASK
+      ? { _subject: `Demande de tarifs (parrain ${RF.by}) — ${email}`, WhatsApp: phone, "E-mail": email, Parrain: `${RF.by} (r=${params.get("r")})`, _replyto: email }
+      : RF
       ? { _subject: `${RF.label ? "Portfolio " + RF.label.fr : "Portfolio recommandé par " + RF.by} : cadeau débloqué — ${email}`, Téléphone: phone, "E-mail": email, "Recommandé par": RF.by, _replyto: email }
       : { _subject: `Portfolio${PR ? " perso " + PR.name : ""} : cadeau débloqué — ${podcast}`, Téléphone: phone, Podcast: podcast };
     const b = fetch("https://formsubmit.co/ajax/contact@ds-editing.com", { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" },
@@ -422,13 +445,13 @@
       const p = v.play(); if (p && p.catch) p.catch((e) => { if (!e || e.name !== "NotAllowedError") return; v.muted = true; const q = v.play(); if (q && q.catch) q.catch(() => {}); });
     }));
     if (step === 2) box.innerHTML = `<button class="x" type="button" data-close aria-label="×">×</button>
-      <div class="gift-ic" aria-hidden="true">🎁</div><div class="mono">${t.g2Kicker}</div><h2 class="display" id="giftTitle">${t.g2Title}</h2><p>${t.g2Text}</p>
+      <div class="gift-ic" aria-hidden="true">${ASK ? "📩" : "🎁"}</div><div class="mono">${t.g2Kicker}</div><h2 class="display" id="giftTitle">${t.g2Title}</h2><p>${t.g2Text}</p>
       <form novalidate><label>${t.phone}<input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="${t.phonePh}" required/></label>
       ${RF ? `<label>${t.email}<input name="email" type="email" inputmode="email" autocomplete="email" maxlength="200" placeholder="${t.emailPh}" required/></label>`
         : `<label>${t.podcast}<input name="podcast" type="text" autocomplete="organization" maxlength="120" placeholder="${t.podcastPh}" required/></label>`}
       <p class="err" aria-live="polite"></p><button class="btn" type="submit">${t.g2Btn}</button><p class="note">${t.g2Note}</p></form>`;
     if (step === 3) box.innerHTML = `<button class="x" type="button" data-close aria-label="×">×</button>
-      <div class="gift-ic" aria-hidden="true">🎁</div><div class="mono">${t.g3Kicker}</div><h2 class="display" id="giftTitle">${t.g3Title}</h2><p>${fill(t.g3Text)}</p>
+      <div class="gift-ic" aria-hidden="true">${ASK ? "📩" : "🎁"}</div><div class="mono">${t.g3Kicker}</div><h2 class="display" id="giftTitle">${t.g3Title}</h2><p>${fill(t.g3Text)}</p>
       <button class="btn" type="button" data-close>${t.g3Btn}</button>`;
     box.querySelectorAll("[data-close]").forEach((b) => b.addEventListener("click", giftClose));
     const next = box.querySelector("[data-next]"); if (next) next.addEventListener("click", () => (DIRECT ? giftClose() : giftOpen(2)));
@@ -490,7 +513,7 @@
       ? `<div class="tier active unique"><b>${t.unique}</b>${hide ? "" : `<span>${fmt(unique)}${unlocked ? `<i class="free">${t.free}</i>` : ""}</span>`}</div>`
       : tiers.map((ti) => `<div class="tier ${ti.slug === tier ? "active" : ""}" data-tier="${ti.slug}"><b>${ti[lang][0]}</b>${hide ? "" : `<span>${prices[ti.slug] ? fmt(prices[ti.slug]) : t.quote}${unlocked && prices[ti.slug] ? `<i class="free">${t.free}</i>` : ""}</span>`}</div>`).join("");
     $("#tiers").querySelectorAll("[data-tier]").forEach((el) => el.addEventListener("click", () => { tier = el.dataset.tier; render(); }));
-    $("#tierDesc").innerHTML = `${unique ? t.uniqueDesc : esc(tiers.find((x) => x.slug === tier)[lang][1])}${price ? ` <em>${fmt(price)}</em> ${DIRECT ? t.perVideoDirect : t.perVideo}.${bundle ? ` ${t.bundle} <em>${esc(bundle)}</em>.` : ""}${unlocked || RFP ? ` <span class="free">${t.free}.</span>` : ""}` : RF && unlocked ? ` <span class="free">${t.free}.</span>` : ""}`;
+    $("#tierDesc").innerHTML = `${unique ? t.uniqueDesc : esc(tiers.find((x) => x.slug === tier)[lang][1])}${price ? ` <em>${fmt(price)}</em> ${DIRECT ? t.perVideoDirect : t.perVideo}.${bundle ? ` ${t.bundle} <em>${esc(bundle)}</em>.` : ""}${unlocked || RFP ? ` <span class="free">${t.free}.</span>` : ""}` : RF && unlocked && !ASK ? ` <span class="free">${t.free}.</span>` : ""}`; // parrain « tarifs » : aucun cadeau annoncé
     const items = ofType.filter((it) => !tiered || it.tier === tier)
       .sort((a, b) => (a.lang && a.lang !== lang ? 1 : 0) - (b.lang && b.lang !== lang ? 1 : 0) || (a.vertical ? 1 : 0) - (b.vertical ? 1 : 0)); // langue de l'interface d'abord, puis 16:9 avant 9:16
     const grid = $("#grid");
@@ -594,7 +617,7 @@
       : '<span class="spark s1"></span><span class="spark s2"></span><span class="spark s3"></span>';
     return `<div class="soon-scene ${kind}" role="status">
       <div class="soon-stage"><div class="orb-shadow"></div><div class="orb"><div class="orb-eyes"><i class="eye"></i><i class="eye"></i></div>${extra}</div></div>
-      <div class="soon-copy"><div class="mono">${t.soonKicker}</div><h2 class="display">${t.soonTitle}</h2><p>${fill(t.soonText)}</p><a class="btn" href="${href}">${t.soonBtn}</a></div>
+      <div class="soon-copy"><div class="mono">${t.soonKicker}</div><h2 class="display">${t.soonTitle}</h2><p>${fill(t.soonText)}</p>${!ASK ? `<a class="btn" href="${href}">${t.soonBtn}</a>` : unlocked ? "" : `<button class="btn" type="button" data-ask>${t.soonBtn}</button>`}</div>
     </div>`;
   }
   function studio(it) { const st = (P.studios || []).find((x) => x.name === it.studio); return st && st.ok ? it.studio : ""; }
@@ -627,6 +650,8 @@
     render();
   });
   $("#giftBtn").addEventListener("click", () => giftOpen(2));
+  // Parrain « tarifs » : la scène « bientôt » ouvre la demande de tarifs (pas de « premier montage offert » sur ce lien)
+  $("#grid").addEventListener("click", (e) => { if (e.target.closest("[data-ask]")) giftOpen(2); });
   render();
   if (G && !unlocked && params.get("gift") !== "0" && !PR) giftOpen(1); // portfolio perso : pas de pop-up par-dessus sa démo
 })();

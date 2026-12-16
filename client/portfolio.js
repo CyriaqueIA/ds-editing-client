@@ -76,7 +76,13 @@ window.DS_PORTFOLIO = {
   // `by` : nom affiché (« Recommandé par … ») · `lang` : langue d'ouverture (le bouton FR/EN reste là).
   // Studio appelé (16/11/2026), même mode : `label` { fr, en } remplace « Recommandé par … », `gift` { fr, en } = son cadeau (g3Title, g3Text).
   //   Lien : ?k=CLÉ&r=<slug>&ref=<slug> (`ref` = source de la visite dans l'alerte Telegram).
+  // Parrain revendeur (16/12/2026) : `ask: "tarifs"` = jamais de prix ni de cadeau ; « Recevoir nos tarifs » demande WhatsApp + e-mail,
+  //   la demande va au CRM (« Demandes du site », pastille PARRAIN) avec l'alerte Telegram. Aucun e-mail de prix automatique : on répond à la main.
   referrals: {
+    // 16/12/2026 : Video Agency OS (Germen, Australie), partenaire qui coache des agences vidéo et nous les envoie (call de Sajid du 16/12).
+    // Il envoie ce lien à ses agences. Anglais, aucun prix (Sajid les fixe agence par agence), étiquette sans prénom.
+    // Le suivi par parrain (CRM « Liens parrains ») sert à prouver ses apports pour sa commission.
+    "video-agency-os": { by: "Video Agency OS", lang: "en", ask: "tarifs" },
     "april-jackson": { by: "April Jackson", lang: "en" },
     "panache-stories": { by: "Panache Stories", lang: "fr",
       label: { fr: "Préparé pour Pauline · Panache Stories", en: "Prepared for Pauline · Panache Stories" },
