@@ -109,6 +109,9 @@ window.DS_PORTFOLIO = {
     // Demande de Cyriaque le 03/12 : pas de prénom dans l'étiquette, et aucun prix (mode recommandé classique : cadeau contre téléphone + e-mail).
     "wtf-media-studios": { by: "WTF Media Studios", lang: "en",
       label: { fr: "Préparé pour WTF Media Studios", en: "Prepared for WTF Media Studios" } },
+    // 18/12/2026 : Malik, contact de Serge (envoyé par Serge). Anglais, prix directs (choix 3 B de Cyriaque).
+    "malik": { by: "Malik", lang: "en", prices: true,
+      label: { fr: "Préparé pour Malik", en: "Prepared for Malik" } },
   },
 
   // Upsell sous la grille de tous les portfolios (14/11/2026) : « Un épisode, cinq contenus » (épisode + 2 reels + miniature + trailer).
