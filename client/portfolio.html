@@ -545,7 +545,7 @@
     const g = (list, vert) => `<div class="video-grid${vert ? " vert" : ""}">${list.map(([it, i]) => cell(it, i)).join("")}</div>`;
     if (hz.length && vt.length) { el.className = "grid-stack"; el.innerHTML = g(hz, false) + g(vt, true); }
     else { el.className = "video-grid" + (vt.length ? " vert" : ""); el.innerHTML = all.map(([it, i]) => cell(it, i)).join(""); }
-    el.querySelectorAll(".video-cell[data-i]").forEach((c) => c.addEventListener("click", () => play(c, items[+c.dataset.i])));
+    el.querySelectorAll(".video-cell[data-i]").forEach((c) => c.addEventListener("click", (e) => { if (c.classList.contains("playing") || (e.target && e.target.closest && e.target.closest("video"))) return; /* 19/12/2026 : un clic sur les contrôles (plein écran) relançait play(), qui supprimait la vidéo → écran noir */ play(c, items[+c.dataset.i]); }));
   }
   const ini = (n) => { const w = String(n).split(/\s+/).filter((x) => x && !/^(the|le|la|les)$/i.test(x)); return (w.length > 1 ? w[0][0] + w[1][0] : (w[0] || "").slice(0, 1)).toUpperCase(); };
   const pcount = (n) => (n === 1 ? T[lang].projects1 : T[lang].projectsN.replace("{n}", n));
