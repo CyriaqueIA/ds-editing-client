@@ -53,6 +53,8 @@
     .content h1{margin:0 0 4px;font-size:clamp(28px,4vw,44px)}
     .rush{margin:0 0 34px;padding:28px 22px;border:1px solid var(--line-strong);border-radius:22px;background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02));box-shadow:inset 0 1px 0 rgba(255,255,255,.08);scroll-margin-top:80px}
     .rush-btn{white-space:nowrap}
+    /* 19/12 : sur ordinateur, le bandeau cookies passe en carte dans le coin bas gauche (au-dessus de la colonne des types), pour ne plus cacher le bouton d'envoi du dépôt */
+    @media (min-width:861px){body .ckbar{left:16px;width:248px;flex-direction:column;align-items:stretch;gap:12px;padding:16px;transform:translate(0,16px)}body .ckbar.in{transform:none}body .ckbar p{font-size:12.5px}body .ckbar .ck-b button{flex:1;min-width:0;padding:0 10px}}
     @media (max-width:640px){.rush{padding:22px 14px}.rush-btn{display:none}}
     .content .sub{margin:0 0 18px;color:var(--taupe);font-size:14px}
     .tier-tabs{display:flex;gap:8px;flex-wrap:wrap}
