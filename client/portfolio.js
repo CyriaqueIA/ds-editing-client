@@ -112,6 +112,9 @@ window.DS_PORTFOLIO = {
     // 18/12/2026 : Malik, contact de Serge (envoyé par Serge). Anglais, prix directs (choix 3 B de Cyriaque).
     "malik": { by: "Malik", lang: "en", prices: true,
       label: { fr: "Préparé pour Malik", en: "Prepared for Malik" } },
+    // 19/12/2026 : Reda (GoPod Studios, Nantes), appel Onoff du matin, il a demandé les infos. Français, sans prix (le message n'en donne pas), avec son prénom (choix A de Cyriaque).
+    "gopod": { by: "GoPod Studios", lang: "fr",
+      label: { fr: "Préparé pour Reda · GoPod Studios", en: "Prepared for Reda · GoPod Studios" } },
   },
 
   // Upsell sous la grille de tous les portfolios (14/11/2026) : « Un épisode, cinq contenus » (épisode + 2 reels + miniature + trailer).
