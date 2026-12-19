@@ -51,6 +51,9 @@
     .type-item.active span{color:var(--accent2)}
     .content{padding:26px 28px 60px;min-width:0}
     .content h1{margin:0 0 4px;font-size:clamp(28px,4vw,44px)}
+    .rush{margin:0 0 34px;padding:28px 22px;border:1px solid var(--line-strong);border-radius:22px;background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02));box-shadow:inset 0 1px 0 rgba(255,255,255,.08);scroll-margin-top:80px}
+    .rush-btn{white-space:nowrap}
+    @media (max-width:640px){.rush{padding:22px 14px}.rush-btn{display:none}}
     .content .sub{margin:0 0 18px;color:var(--taupe);font-size:14px}
     .tier-tabs{display:flex;gap:8px;flex-wrap:wrap}
     .tier{display:flex;flex-direction:column;gap:2px;min-width:150px;padding:12px 16px;border:1px solid var(--line);border-radius:14px;background:var(--surface);cursor:pointer;transition:border-color .2s,background .2s}
@@ -260,7 +263,7 @@
   <header class="app-header">
     <span class="lv-rec"><i></i>DS<em>Editing</em></span>
     <div class="brand"><b>DS Editing</b><small class="mono" data-t="sub"></small></div>
-    <div class="right"><span class="private"><i></i><span data-t="private"></span></span><button class="lang" id="giftBtn" type="button" data-t="g1Btn" hidden></button><button class="lang" id="langBtn" type="button">EN</button><a class="btn" id="contact" href="#" data-t="contact"></a></div>
+    <div class="right"><span class="private"><i></i><span data-t="private"></span></span><button class="lang" id="giftBtn" type="button" data-t="g1Btn" hidden></button><a class="btn rush-btn" id="rushBtn" href="#rushes">⬆ <span data-t="rushBtn"></span></a><button class="lang" id="langBtn" type="button">EN</button><a class="btn" id="contact" href="#" data-t="contact"></a></div>
   </header>
   <div class="trust" id="trust" hidden></div>
   <div class="app-main" id="main">
@@ -268,6 +271,8 @@
     <div class="content">
       <section class="pp" id="pp" hidden></section>
       <div class="mono pp-more" id="ppMore" hidden></div>
+      <!-- dépôt des rushes (js/ds-essai.js), demande de Cyriaque du 19/12/2026 : bien visible dès l'arrivée -->
+      <section class="rush" id="rushes"><div data-ds-essai data-page="portfolio"></div></section>
       <h1 class="display" id="typeTitle"></h1>
       <p class="sub" id="typeSub"></p>
       <div class="tier-tabs" id="tiers"></div>
@@ -314,7 +319,7 @@
     fr: { sub: "Exemples de production", private: "Lien privé", contact: "Prendre contact", types: "Type de contenu", soon: "Bientôt", quote: "Sur devis", unique: "Formule unique", uniqueDesc: "Une seule formule pour ce format.", perVideo: "par vidéo livrée", perVideoDirect: "par vidéo livrée", bundle: "Pack épisode + 3 reels :", noneTier: "Aucun exemple dans cette formule", noneTierSub: "Le tarif reste affiché : {p} par vidéo livrée.", count1: "{n} exemple en {f}", countN: "{n} exemples en {f}", footPrice: "prix par vidéo livrée", soonPrice: "Tarif prévu pour ce format : {p}.", gate: "Cet espace est réservé aux studios avec qui nous échangeons. Demandez votre lien à contact@ds-editing.com.",
       soonKicker: "Bientôt dans le portfolio", soonTitle: "On le fait déjà.", soonText: "Nos exemples {type} arrivent. Pas besoin d'attendre : envoyez-nous un projet, le premier montage est offert.", soonBtn: "Premier montage offert",
       soonSubject: "Premier montage offert — {type}", soonBody: "Bonjour Cyriaque,\n\nJe souhaite tester DS Editing sur un projet {type}.\n\n",
-      g1Kicker: "Témoignage client", g1Title: "{studio} nous confie ses montages.", g1Text: "Une minute, en vidéo, sur notre façon de travailler.", g1KickerN: "Témoignages clients", g1TextN: "{n} studios, en vidéo, sur notre façon de travailler.", g1Btn: "Voir les tarifs", skip: "Passer",
+      rushBtn: "Déposer mes rushes", g1Kicker: "Témoignage client", g1Title: "{studio} nous confie ses montages.", g1Text: "Une minute, en vidéo, sur notre façon de travailler.", g1KickerN: "Témoignages clients", g1TextN: "{n} studios, en vidéo, sur notre façon de travailler.", g1Btn: "Voir les tarifs", skip: "Passer",
       g2Kicker: "Avant les tarifs", g2Title: "On a un cadeau pour vous.", g2Text: "Laissez votre numéro et le nom de votre podcast pour le découvrir.", phone: "Votre numéro", phonePh: "06 12 34 56 78", podcast: "Nom de votre podcast", podcastPh: "Mon podcast", g2Btn: "Découvrir mon cadeau", sending: "Envoi…", g2Note: "On ne vous appelle que pour votre cadeau.", errPhone: "Ce numéro ne semble pas valide.", errPodcast: "Indiquez le nom de votre podcast.",
       g3Kicker: "Votre cadeau", g3Title: "Votre premier montage est offert.", g3Text: "On vous appelle au {phone} pour lancer le premier épisode de {podcast}. Voici nos tarifs : le premier, c'est nous qui l'offrons.", g3Btn: "Voir les tarifs", free: "1er montage offert",
       trust: "Ils nous confient leurs montages · cliquez pour voir", spKicker: "Nos projets pour", projects1: "1 projet", projectsN: "{n} projets",
@@ -323,7 +328,7 @@
     en: { sub: "Production examples", private: "Private link", contact: "Get in touch", types: "Content type", soon: "Coming soon", quote: "Custom quote", unique: "Single package", uniqueDesc: "One package for this format.", perVideo: "per delivered video", perVideoDirect: "per delivered video", bundle: "Episode + 3 reels bundle:", noneTier: "No example in this package yet", noneTierSub: "The price still applies: {p} per delivered video.", count1: "{n} example in {f}", countN: "{n} examples in {f}", footPrice: "prices per delivered video", soonPrice: "Planned price for this format: {p}.", gate: "This space is reserved for studios we're talking with. Ask for your link at contact@ds-editing.com.",
       soonKicker: "Coming soon to the portfolio", soonTitle: "We already do it.", soonText: "Our {type} examples are on their way. No need to wait: send us a project, the first edit is on us.", soonBtn: "First edit on us",
       soonSubject: "First edit on us — {type}", soonBody: "Hi Cyriaque,\n\nI'd like to try DS Editing on a {type} project.\n\n",
-      g1Kicker: "Client testimonial", g1Title: "{studio} trusts us with their edits.", g1Text: "One minute, on video, about how we work.", g1KickerN: "Client testimonials", g1TextN: "{n} studios, on video, about how we work.", g1Btn: "See pricing", skip: "Skip",
+      rushBtn: "Upload my footage", g1Kicker: "Client testimonial", g1Title: "{studio} trusts us with their edits.", g1Text: "One minute, on video, about how we work.", g1KickerN: "Client testimonials", g1TextN: "{n} studios, on video, about how we work.", g1Btn: "See pricing", skip: "Skip",
       g2Kicker: "Before pricing", g2Title: "We have a gift for you.", g2Text: "Leave your number and your podcast's name to unlock it.", phone: "Your phone number", phonePh: "+1 305 555 0123", podcast: "Your podcast's name", podcastPh: "My podcast", g2Btn: "Unlock my gift", sending: "Sending…", g2Note: "We'll only call you about your gift.", errPhone: "That number doesn't look valid.", errPodcast: "Please enter your podcast's name.",
       g3Kicker: "Your gift", g3Title: "Your first edit is on us.", g3Text: "We'll call you at {phone} to kick off the first episode of {podcast}. Here's our pricing: the first one is on us.", g3Btn: "See pricing", free: "1st edit on us",
       trust: "They trust us with their edits · click to see", spKicker: "Our work for", projects1: "1 project", projectsN: "{n} projects",
@@ -657,6 +662,11 @@
     lang = lang === "fr" ? "en" : "fr"; try { localStorage.setItem("ds_lang", lang); } catch {}
     if (RF) { const u = new URL(location.href); u.searchParams.set("lang", lang); history.replaceState(null, "", u); } // le lien recommandé force une langue : on garde le choix au rechargement
     render();
+    // Le bloc de dépôt (ds-essai.js) prend la langue au chargement : s'il n'est pas commencé, on recharge pour qu'il suive.
+    const rb = document.querySelector("#rushes .dse");
+    if (rb && !rb.querySelector(".dse-f") && ![...rb.querySelectorAll("input:not([type=file]):not([name=hp]),textarea")].some((i) => i.value.trim())) {
+      const u = new URL(location.href); u.searchParams.set("lang", lang); location.replace(u);
+    }
   });
   $("#giftBtn").addEventListener("click", () => giftOpen(2));
   // Parrain « tarifs » : la scène « bientôt » ouvre la demande de tarifs (pas de « premier montage offert » sur ce lien)
@@ -667,6 +677,7 @@
 })();
 </script>
 <script src="/js/ds-track.js"></script>
+<script src="/js/ds-essai.js" defer></script>
 <script src="/js/ds-booking.js"></script>
 </body>
 </html>
