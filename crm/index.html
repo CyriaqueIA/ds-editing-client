@@ -337,10 +337,22 @@ const ownerName = (d) => (S.members.find((m) => m.user_id === d.owner_id)?.displ
 const byId = (id) => S.deals.find((d) => d.id === id);
 
 /* ---------- données ---------- */
+// La base ne renvoie jamais plus de 1000 lignes par requête (limite du serveur) : on lit par pages de 1000,
+// sinon les fiches les plus récentes disparaissent du CRM (constaté le 21/12/2026, 1132 deals pour 1000 affichés).
+async function pageAll(make) {
+  const out = [];
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await make().range(from, from + 999);
+    if (error) return { data: null, error };
+    out.push(...data);
+    if (data.length < 1000) break;
+  }
+  return { data: out, error: null };
+}
 async function load() {
   const [deals, contacts, members, week] = await Promise.all([
-    sb.from("crm_deals").select("*, company:crm_companies(*)").order("created_at", { ascending: true }).limit(2000),
-    sb.from("crm_contacts").select("*").limit(5000),
+    pageAll(() => sb.from("crm_deals").select("*, company:crm_companies(*)").order("created_at", { ascending: true }).order("id", { ascending: true })),
+    pageAll(() => sb.from("crm_contacts").select("*").order("id", { ascending: true })),
     sb.from("crm_members").select("*"),
     loadWeek(),
   ]);
