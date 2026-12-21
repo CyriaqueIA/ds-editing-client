@@ -281,7 +281,7 @@ function buildLabels() {
   MARKET = { france_metropole: "France", usa: "USA", quebec: T("Québec", "Quebec"), uk: "UK", antilles_guyane: T("Antilles-Guyane", "French Caribbean"), suisse: T("Suisse", "Switzerland"), belgique: T("Belgique", "Belgium"), luxembourg: "Luxembourg", acadie_n_b: T("Acadie", "Acadia"), pays_bas: T("Pays-Bas", "Netherlands"), autre: T("Autre", "Other") };
   TYPE = { studio_podcast: T("Studio podcast", "Podcast studio"), infopreneur: "Infopreneur", youtuber: "YouTuber", agence: T("Agence", "Agency"), agence_smm_contenu: T("Agence contenu", "Content agency"), agence_video_production: T("Agence vidéo", "Video agency"), createur_media: T("Créateur / média", "Creator / media"), formateur_coach: T("Formateur / coach", "Trainer / coach"), autre: T("Autre", "Other") };
   KIND = { call: T("Appel", "Call"), email: T("Mail", "Email"), message: "Message", note: "Note", task: T("Tâche", "Task"), meeting: T("Rendez-vous", "Meeting"), stage: T("Étape", "Stage"), assistant: "Assistant" };
-  TABS = [["jour", T("Ma journée", "My day")], ["fiches", T("Fiches", "Leads")], ["tunnel", T("Tunnel", "Pipeline")], ["clients", "Clients"], ["site", T("Demandes du site", "Website requests")], ["mail", "Mailing"], ["chiffres", T("Chiffres", "Numbers")], ["bot", T("Bot et alertes", "Bot & alerts")], ["tele", T("Mode télé", "TV mode")], ["flow", T("Flow Dubaï", "Dubai flow")]];
+  TABS = [["jour", T("Ma journée", "My day")], ["fiches", T("Fiches", "Leads")], ["tunnel", T("Tunnel", "Pipeline")], ["clients", "Clients"], ["site", T("Demandes du site", "Website requests")], ["mail", "Mailing"], ["chiffres", T("Chiffres", "Numbers")], ["bot", T("Bot et alertes", "Bot & alerts")], ["tele", T("Mode télé", "TV mode")], ["dubai", T("Ma journée Dubaï", "My Dubai day")], ["flow", T("Flow Dubaï", "Dubai flow")]];
   CLIENT_STATUS = { client_actif: T("Actif", "Active"), en_pause: T("En pause", "Paused"), perdu: T("Perdu", "Lost"), test_livre: T("Test livré", "Test delivered"), prospect: "Prospect" };
   // Résultat d'appel : valeur française en base (webhook Onoff, import HubSpot), traduite à l'affichage seulement.
   OUTCOME = LANG === "en" ? { "Décroché": "Answered", "Occupé": "Busy", "Message laissé": "Left a message", "Messagerie": "Voicemail", "Répondeur": "Answering machine", "Pas de réponse": "No answer", "Appel manqué": "Missed call", "Mauvais numéro": "Wrong number" } : {};
@@ -1035,14 +1035,77 @@ function vFlow() {
   ]);
 }
 
-const VIEWS = { site: vSite, jour: vJour, fiches: vFiches, tunnel: vTunnel, clients: vClients, mail: () => vSoon("mail"), chiffres: vChiffres, bot: () => vSoon("bot"), tele: vTele, flow: vFlow };
-const CRM_ONLY_HIDDEN = ["mail", "bot", "tele", "flow"];   // compte « CRM seul » : pas les onglets pas encore construits ni la télé du bureau
+
+// ---------------------------------------------------------------- Ma journée Dubaï (21/12/2026)
+// Les studios Dubaï à contacter ou relancer aujourd'hui : analyse, brouillons à copier, « Fait » qui programme la suite.
+// Brouillons = crm_activities (kind message, sujet « Brouillon · … ») posés par Claude. Cyriaque envoie lui-même.
+const DUBAI_SEQ = [
+  { label: ["1er contact : demande de connexion LinkedIn + vocal + lien portfolio", "First contact: LinkedIn request + voice note + portfolio link"] },
+  { label: ["Relance J+3 : WhatsApp (même vocal + lien portfolio), seulement sans réponse", "Follow-up day 3: WhatsApp (same voice note + portfolio link), only if no reply"] },
+  { label: ["Dernier contact J+6 : Instagram ou e-mail, puis on arrête", "Last contact day 6: Instagram or email, then stop"] },
+];
+async function loadDrafts(ids) {
+  if (S.drBusy) return; S.drBusy = true;
+  try {
+    const { data } = await sb.from("crm_activities").select("id,deal_id,subject,body").eq("kind", "message").like("subject", "Brouillon%").in("deal_id", ids).order("created_at", { ascending: true });
+    S.dr = {}; (data || []).forEach((a) => { (S.dr[a.deal_id] = S.dr[a.deal_id] || []).push(a); });
+  } catch (e) { S.dr = {}; }
+  S.drDone = true; S.drBusy = false; render();
+}
+async function copyText(txt) {
+  try { await navigator.clipboard.writeText(txt); toast(T("Copié.", "Copied.")); } catch (e) { toast(T("Copie refusée : sélectionne le texte à la main.", "Copy refused: select the text by hand.")); }
+}
+function dubaiNext(d) {
+  const t = d.tries || 0, plus = (n) => { const x = new Date(); x.setDate(x.getDate() + n); return x.getFullYear() + "-" + p2(x.getMonth() + 1) + "-" + p2(x.getDate()); };
+  const now = new Date().toISOString();
+  if (t === 0) return { stage: "contacte", tries: 1, last_contact_at: now, next_action: DUBAI_SEQ[1].label[0], next_action_at: plus(3) };
+  if (t === 1) return { tries: 2, last_contact_at: now, next_action: DUBAI_SEQ[2].label[0], next_action_at: plus(3) };
+  return { stage: "perdu", tries: 3, last_contact_at: now, lost_reason: "Sans réponse (séquence finie)", next_action: null, next_action_at: null };
+}
+function vDubai() {
+  const today = new Date(), iso = (x) => x.getFullYear() + "-" + p2(x.getMonth() + 1) + "-" + p2(x.getDate()), td = iso(today);
+  const due = (d) => String(d.next_action_at || "").slice(0, 10);
+  const todo = S.deals.filter((d) => String((d.company && d.company.source) || "").startsWith("veille_studios") && ["a_contacter", "contacte"].includes(d.stage) && due(d) && due(d) <= td)
+    .sort((a, b) => (b.pinned - a.pinned) || due(a).localeCompare(due(b)) || a.company.name.localeCompare(b.company.name));
+  if (!S.drDone && !S.drBusy && todo.length) loadDrafts(todo.map((d) => d.id));
+  const wrap = h("div", { style: "display:flex;flex-direction:column;gap:12px" }, [
+    h("div", { class: "muted", text: todo.length ? T(`${todo.length} studio(s) à traiter aujourd'hui. Tu envoies toi-même, puis tu cliques sur « Fait ».`, `${todo.length} studio(s) for today. You send it yourself, then click “Done”.`) : T("Rien à envoyer aujourd'hui.", "Nothing to send today.") }),
+  ]);
+  todo.forEach((d) => {
+    const c = d.company, people = S.contacts.get(d.company_id) || [], t = Math.min(d.tries || 0, 2), drafts = (S.dr && S.dr[d.id]) || [];
+    const draftEls = drafts.map((a) => h("div", { class: "panel", style: "padding:10px 12px;display:flex;flex-direction:column;gap:6px" }, [
+      h("b", { style: "font-size:13px", text: a.subject.replace(/^Brouillon\s*·\s*/, "") }),
+      h("div", { style: "white-space:pre-wrap;font-size:13.5px", text: a.body || "" }),
+      h("div", null, [h("button", { type: "button", class: "btn", onclick: () => copyText(a.body || "") }, [T("Copier", "Copy")])])]));
+    const fallback = !S.drDone ? h("div", { class: "muted", text: T("Chargement des brouillons…", "Loading drafts…") })
+      : drafts.length ? null : h("div", { class: "muted", text: T("Pas encore de brouillon pour ce studio : demande-le à Claude (« suivant »).", "No draft yet for this studio: ask Claude.") });
+    const links = people.filter((p) => p.linkedin_url).map((p) => h("a", { class: "btn", href: p.linkedin_url, target: "_blank", rel: "noopener" }, [("LinkedIn · " + ((p.first_name || "") + " " + (p.last_name || "")).trim())]));
+    wrap.appendChild(h("div", { class: "panel" }, [
+      h("div", { class: "ph" }, [h("b", { text: c.name + (d.pinned ? " 📌" : "") }), h("span", { class: "muted", text: DUBAI_SEQ[t].label[LANG === "en" ? 1 : 0] })]),
+      h("div", { style: "padding:12px 14px;display:flex;flex-direction:column;gap:10px" }, [
+        c.website ? h("a", { href: c.website, target: "_blank", rel: "noopener", text: c.website.replace(/^https?:\/\//, "") }) : null,
+        people.length ? h("div", { class: "muted", text: people.map((p) => ((p.first_name || "") + " " + (p.last_name || "")).trim() + (p.job_title ? " (" + p.job_title + ")" : "")).join(" · ") }) : null,
+        c.angle ? h("div", { style: "font-size:13.5px" }, [h("b", { text: T("Analyse : ", "Analysis: ") }), c.angle]) : null,
+        ...draftEls, fallback,
+        h("div", { style: "display:flex;gap:8px;flex-wrap:wrap" }, [
+          ...links,
+          h("button", { type: "button", class: "btn", onclick: () => { S.open = d.id; render(); } }, [T("Ouvrir la fiche", "Open the lead")]),
+          h("button", { type: "button", class: "btn pri", onclick: () => { if (canEdit() && confirm(T("Tu as bien envoyé ? La fiche passera à l'étape suivante.", "Did you send it? The lead moves to the next step."))) patchDeal(d.id, dubaiNext(d), T("Fait. Prochaine étape programmée.", "Done. Next step scheduled.")); } }, [T("Fait", "Done")]),
+        ]),
+      ]),
+    ]));
+  });
+  return wrap;
+}
+
+const VIEWS = { site: vSite, jour: vJour, fiches: vFiches, tunnel: vTunnel, clients: vClients, mail: () => vSoon("mail"), chiffres: vChiffres, bot: () => vSoon("bot"), tele: vTele, flow: vFlow, dubai: vDubai };
+const CRM_ONLY_HIDDEN = ["mail", "bot", "tele", "flow", "dubai"];   // compte « CRM seul » : pas les onglets pas encore construits ni la télé du bureau
 
 function render() {
   const tb = $("tabs"); tb.textContent = "";
   const tabs = (S.me.role === "viewer" ? TABS.filter(([k]) => VIEWER_TABS.includes(k)) : TABS).filter(([k]) => !(S.crmOnly && CRM_ONLY_HIDDEN.includes(k))).filter(([k]) => k !== "site" || S.me.sees_visits);
   if (!tabs.some(([k]) => k === S.tab)) S.tab = tabs[0][0];
-  tabs.forEach(([k, l]) => tb.appendChild(h("button", { type: "button", role: "tab", "aria-selected": String(S.tab === k), onclick: () => { S.tab = k; S.note = ""; render(); } }, [l])));
+  tabs.forEach(([k, l]) => tb.appendChild(h("button", { type: "button", role: "tab", "aria-selected": String(S.tab === k), onclick: () => { S.tab = k; S.note = ""; S.drDone = false; render(); } }, [l])));
   const v = $("view"); v.textContent = "";
   v.appendChild(VIEWS[S.tab]());
   const ov = $("overlay"), dr = $("drawer");
