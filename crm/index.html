@@ -1081,29 +1081,27 @@ function vDubai() {
     .sort((a, b) => (b.pinned - a.pinned) || due(a).localeCompare(due(b)) || a.company.name.localeCompare(b.company.name));
   if (!S.drDone && !S.drBusy && todo.length) loadDrafts(todo.map((d) => d.id));
   const wrap = h("div", { style: "display:flex;flex-direction:column;gap:12px" }, [
-    h("div", { class: "muted", text: todo.length ? T(`${todo.length} studio(s) à traiter aujourd'hui. Tu envoies toi-même, puis tu cliques sur « Fait ».`, `${todo.length} studio(s) for today. You send it yourself, then click “Done”.`) : T("Rien à envoyer aujourd'hui.", "Nothing to send today.") }),
+    h("div", { class: "muted", text: todo.length ? T(`${todo.length} à traiter aujourd'hui`, `${todo.length} for today`) : T("Rien à envoyer aujourd'hui.", "Nothing to send today.") }),
   ]);
+  const SHORT = [["1er contact", "First contact"], ["Relance J+3 · WhatsApp", "Day 3 · WhatsApp"], ["Dernier contact J+6", "Last contact day 6"]];
+  const shortName = (subj) => subj.replace(/^Brouillon\s*·\s*\d*\.?\s*/, "").replace(/\s*\(.*?\)\s*/g, " ").trim();
   todo.forEach((d) => {
     const c = d.company, people = S.contacts.get(d.company_id) || [], t = Math.min(d.tries || 0, 2), drafts = (S.dr && S.dr[d.id]) || [];
-    const draftEls = drafts.map((a) => h("div", { class: "panel", style: "padding:10px 12px;display:flex;flex-direction:column;gap:6px" }, [
-      h("b", { style: "font-size:13px", text: a.subject.replace(/^Brouillon\s*·\s*/, "") }),
-      h("div", { style: "white-space:pre-wrap;font-size:13.5px", text: a.body || "" }),
-      h("div", null, [h("button", { type: "button", class: "btn", onclick: () => copyText(a.body || "") }, [T("Copier", "Copy")])])]));
-    const fallback = !S.drDone ? h("div", { class: "muted", text: T("Chargement des brouillons…", "Loading drafts…") })
-      : drafts.length ? null : h("div", { class: "muted", text: T("Pas encore de brouillon pour ce studio : demande-le à Claude (« suivant »).", "No draft yet for this studio: ask Claude.") });
-    const links = people.filter((p) => p.linkedin_url).map((p) => h("a", { class: "btn", href: p.linkedin_url, target: "_blank", rel: "noopener" }, [("LinkedIn · " + ((p.first_name || "") + " " + (p.last_name || "")).trim())]));
+    const links = people.filter((p) => p.linkedin_url).map((p) => h("a", { class: "btn", href: p.linkedin_url, target: "_blank", rel: "noopener" }, ["LinkedIn · " + (p.first_name || "").trim()]));
+    const copies = drafts.map((a) => h("button", { type: "button", class: "btn", title: (a.body || "").slice(0, 160), onclick: () => copyText(a.body || "") }, [T("Copier · ", "Copy · ") + shortName(a.subject)]));
+    const hint = !S.drDone ? T("Chargement…", "Loading…") : drafts.length ? null : T("Pas de brouillon : demande « suivant » à Claude.", "No draft: ask Claude.");
     wrap.appendChild(h("div", { class: "panel" }, [
-      h("div", { class: "ph" }, [h("b", { text: c.name + (d.pinned ? " 📌" : "") }), h("span", { class: "muted", text: DUBAI_SEQ[t].label[LANG === "en" ? 1 : 0] })]),
+      h("div", { class: "ph" }, [h("b", { text: c.name + (d.pinned ? " 📌" : "") }), h("span", { class: "muted", title: DUBAI_SEQ[t].label[LANG === "en" ? 1 : 0], text: SHORT[t][LANG === "en" ? 1 : 0] })]),
       h("div", { style: "padding:12px 14px;display:flex;flex-direction:column;gap:10px" }, [
-        c.website ? h("a", { href: c.website, target: "_blank", rel: "noopener", text: c.website.replace(/^https?:\/\//, "") }) : null,
-        people.length ? h("div", { class: "muted", text: people.map((p) => ((p.first_name || "") + " " + (p.last_name || "")).trim() + (p.job_title ? " (" + p.job_title + ")" : "")).join(" · ") }) : null,
-        c.angle ? h("div", { style: "font-size:13.5px" }, [h("b", { text: T("Analyse : ", "Analysis: ") }), c.angle]) : null,
-        ...draftEls, fallback,
-        h("div", { style: "display:flex;gap:8px;flex-wrap:wrap" }, [
-          ...links,
-          h("button", { type: "button", class: "btn", onclick: () => { S.open = d.id; render(); } }, [T("Ouvrir la fiche", "Open the lead")]),
-          h("button", { type: "button", class: "btn pri", onclick: () => { if (canEdit() && confirm(T("Tu as bien envoyé ? La fiche passera à l'étape suivante.", "Did you send it? The lead moves to the next step."))) patchDeal(d.id, dubaiNext(d), T("Fait. Prochaine étape programmée.", "Done. Next step scheduled.")); } }, [T("Fait", "Done")]),
+        h("div", { style: "display:flex;gap:8px;flex-wrap:wrap;align-items:center" }, [
+          ...links, ...copies, hint ? h("span", { class: "muted", text: hint }) : null,
+          h("button", { type: "button", class: "btn pri", style: "margin-left:auto", onclick: () => { if (canEdit() && confirm(T("Tu as bien envoyé ? La fiche passera à l'étape suivante.", "Did you send it? The lead moves to the next step."))) patchDeal(d.id, dubaiNext(d), T("Fait. Prochaine étape programmée.", "Done. Next step scheduled.")); } }, [T("Fait", "Done")]),
         ]),
+        c.angle ? h("details", null, [h("summary", { class: "muted", style: "cursor:pointer", text: T("Analyse et fiche", "Analysis and lead") }),
+          h("div", { style: "font-size:13.5px;margin-top:8px;display:flex;flex-direction:column;gap:8px" }, [
+            c.website ? h("a", { href: c.website, target: "_blank", rel: "noopener", text: c.website.replace(/^https?:\/\//, "") }) : null,
+            h("div", { text: c.angle }),
+            h("div", null, [h("button", { type: "button", class: "btn", onclick: () => { S.open = d.id; render(); } }, [T("Ouvrir la fiche", "Open the lead")])])])]) : null,
       ]),
     ]));
   });
