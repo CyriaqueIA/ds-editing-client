@@ -154,6 +154,30 @@ td .sub{display:block;color:var(--muted);font-size:12.5px;max-width:340px;overfl
 .day{display:grid;grid-template-columns:minmax(0,370px) minmax(0,1fr);gap:16px;align-items:start}
 @media (max-width:900px){.day{grid-template-columns:1fr}}
 .panel{border:1px solid var(--line);border-radius:14px;background:var(--bg);min-width:0}
+/* Flow d'acquisition studios Dubaï (21/12/2026) : schéma relié aux fiches du CRM */
+.fl-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.fl-kpis > div{padding:14px 16px;border-right:1px solid var(--line)}
+.fl-kpis > div:last-child{border-right:0}
+.fl-kpis b{display:block;font-size:30px;font-weight:700;letter-spacing:-.04em;line-height:1.05}
+.fl-kpis span{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.fl-cols{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;align-items:start}
+@media(max-width:900px){.fl-cols{grid-template-columns:1fr}}
+.fl-col{border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:18px;background:var(--surface)}
+.fl-col > h3{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.fl-col > h4{font-size:20px;font-weight:700;letter-spacing:-.03em;margin-top:-12px}
+.fl-brick{position:relative;border:1px solid var(--line);border-left:3px solid var(--line-strong);border-radius:10px;padding:10px 12px;background:var(--bg)}
+.fl-brick:not(:last-child):after{content:"";position:absolute;left:50%;bottom:-19px;width:1px;height:18px;background:var(--line-strong)}
+.fl-brick.ok{border-left-color:var(--ok)}.fl-brick.part{border-left-color:var(--warn)}.fl-brick.bad{border-left-color:var(--err)}
+.fl-brick b{display:block;font-size:14px;font-weight:600}
+.fl-brick small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+.fl-st{display:inline-block;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;margin-bottom:4px;color:var(--muted)}
+.fl-brick.ok .fl-st{color:var(--ok)}.fl-brick.part .fl-st{color:var(--warn)}.fl-brick.bad .fl-st{color:var(--err)}
+.fl-live{display:inline-block;margin-top:6px;padding:2px 8px;border-radius:999px;background:var(--accent-soft);font-size:12px;font-weight:700}
+.fl-days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:8px}
+.fl-days div{border:1px solid var(--line);border-radius:8px;padding:6px 4px;text-align:center;font-size:11px;color:var(--muted)}
+.fl-days div b{display:block;font-size:18px;color:var(--fg);letter-spacing:-.03em}
+.fl-days div.t{background:var(--accent-soft)}
+
 .panel > .ph{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}
 .qgroup{font-size:11.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:12px 14px 6px;border-top:1px solid var(--line)}
 .qgroup:first-child{border-top:0}
@@ -257,7 +281,7 @@ function buildLabels() {
   MARKET = { france_metropole: "France", usa: "USA", quebec: T("Québec", "Quebec"), uk: "UK", antilles_guyane: T("Antilles-Guyane", "French Caribbean"), suisse: T("Suisse", "Switzerland"), belgique: T("Belgique", "Belgium"), luxembourg: "Luxembourg", acadie_n_b: T("Acadie", "Acadia"), pays_bas: T("Pays-Bas", "Netherlands"), autre: T("Autre", "Other") };
   TYPE = { studio_podcast: T("Studio podcast", "Podcast studio"), infopreneur: "Infopreneur", youtuber: "YouTuber", agence: T("Agence", "Agency"), agence_smm_contenu: T("Agence contenu", "Content agency"), agence_video_production: T("Agence vidéo", "Video agency"), createur_media: T("Créateur / média", "Creator / media"), formateur_coach: T("Formateur / coach", "Trainer / coach"), autre: T("Autre", "Other") };
   KIND = { call: T("Appel", "Call"), email: T("Mail", "Email"), message: "Message", note: "Note", task: T("Tâche", "Task"), meeting: T("Rendez-vous", "Meeting"), stage: T("Étape", "Stage"), assistant: "Assistant" };
-  TABS = [["jour", T("Ma journée", "My day")], ["fiches", T("Fiches", "Leads")], ["tunnel", T("Tunnel", "Pipeline")], ["clients", "Clients"], ["site", T("Demandes du site", "Website requests")], ["mail", "Mailing"], ["chiffres", T("Chiffres", "Numbers")], ["bot", T("Bot et alertes", "Bot & alerts")], ["tele", T("Mode télé", "TV mode")]];
+  TABS = [["jour", T("Ma journée", "My day")], ["fiches", T("Fiches", "Leads")], ["tunnel", T("Tunnel", "Pipeline")], ["clients", "Clients"], ["site", T("Demandes du site", "Website requests")], ["mail", "Mailing"], ["chiffres", T("Chiffres", "Numbers")], ["bot", T("Bot et alertes", "Bot & alerts")], ["tele", T("Mode télé", "TV mode")], ["flow", T("Flow Dubaï", "Dubai flow")]];
   CLIENT_STATUS = { client_actif: T("Actif", "Active"), en_pause: T("En pause", "Paused"), perdu: T("Perdu", "Lost"), test_livre: T("Test livré", "Test delivered"), prospect: "Prospect" };
   // Résultat d'appel : valeur française en base (webhook Onoff, import HubSpot), traduite à l'affichage seulement.
   OUTCOME = LANG === "en" ? { "Décroché": "Answered", "Occupé": "Busy", "Message laissé": "Left a message", "Messagerie": "Voicemail", "Répondeur": "Answering machine", "Pas de réponse": "No answer", "Appel manqué": "Missed call", "Mauvais numéro": "Wrong number" } : {};
@@ -956,8 +980,63 @@ function refsBlock() {
     h("p", { class: "muted small", text: T("Visite = au moins 20 s sur la page, équipe exclue. Totaux comptés depuis l'application de parrains_tarifs_v1.sql (les 30 jours d'avant repris au départ).", "Visit = at least 20 s on the page, team excluded. Totals counted since parrains_tarifs_v1.sql was applied (the 30 days before were carried over).") }),
   ]);
 }
-const VIEWS = { site: vSite, jour: vJour, fiches: vFiches, tunnel: vTunnel, clients: vClients, mail: () => vSoon("mail"), chiffres: vChiffres, bot: () => vSoon("bot"), tele: vTele };
-const CRM_ONLY_HIDDEN = ["mail", "bot", "tele"];   // compte « CRM seul » : pas les onglets pas encore construits ni la télé du bureau
+
+// ---------------------------------------------------------------- Flow d'acquisition studios Dubaï
+// Schéma du 21/12/2026. Les chiffres viennent des fiches (source « veille_studios… ») ; l'état de chaque brique
+// (fait / partiel / bloqué / à construire) est écrit ici et se met à jour à la main, avec la skill acquisition.
+function vFlow() {
+  const FL = S.deals.filter((d) => String((d.company && d.company.source) || "").startsWith("veille_studios"));
+  const n = (f) => FL.filter(f).length;
+  const today = new Date(); const iso = (dt) => dt.getFullYear() + "-" + p2(dt.getMonth() + 1) + "-" + p2(dt.getDate());
+  const td = iso(today);
+  const due = (d) => String(d.next_action_at || "").slice(0, 10);
+  const contacted = n((d) => d.stage !== "a_contacter" && d.stage !== "ecarte");
+  const talking = n((d) => ["en_conversation", "rdv_pris", "visio_faite", "test_en_cours", "test_livre"].includes(d.stage));
+  const first = n((d) => d.stage === "a_contacter" && due(d) && due(d) <= td);
+  const brick = (st, title, note, live) => h("div", { class: "fl-brick " + st }, [
+    h("span", { class: "fl-st", text: { ok: T("Fait", "Done"), part: T("Partiel", "Partial"), bad: T("Bloqué", "Blocked"), todo: T("À construire", "To build") }[st] }),
+    h("b", { text: title }), note ? h("small", { text: note }) : null, live ? h("span", { class: "fl-live", text: live }) : null]);
+  const col = (k, title, sub, bricks) => h("div", { class: "fl-col" }, [h("h3", { text: k }), h("h4", { text: title }), h("small", { class: "muted", text: sub }), ...bricks]);
+  const days = []; for (let i = 0; i < 7; i++) { const dt = new Date(today); dt.setDate(dt.getDate() + i); const k = iso(dt);
+    days.push(h("div", { class: i === 0 ? "t" : "" }, [h("b", { text: String(n((d) => d.stage === "a_contacter" && due(d) === k)) }), (i === 0 ? T("auj.", "today") : p2(dt.getDate()) + "/" + p2(dt.getMonth() + 1))])); }
+  const alpha = FL.find((d) => d.company && d.company.name === "Alphacast");
+  return h("div", { style: "display:flex;flex-direction:column;gap:14px" }, [
+    h("div", { class: "fl-kpis" }, [
+      [FL.length, T("Fiches Dubaï", "Dubai leads")], [first, T("1ers contacts du jour", "First contacts today")], [contacted, T("Contactés", "Contacted")], [talking, T("En conversation", "In conversation")], [n((d) => d.stage === "gagne"), T("Gagnés", "Won")],
+    ].map(([v, l]) => h("div", null, [h("b", { text: String(v) }), h("span", { text: l })]))),
+    h("div", { class: "fl-cols" }, [
+      col(T("Étape 1", "Step 1"), T("Recherche ICP", "ICP research"), T("Savoir à qui on parle et quoi dire", "Know who to talk to and what to say"), [
+        brick("ok", T("Base de studios podcast", "Podcast studio base"), T("Fiches Dubaï au CRM, type et zone", "Dubai leads in the CRM"), FL.length + " " + T("fiches", "leads")),
+        brick("part", T("Classification des ICP", "ICP classification"), T("Gros, moyen, petit, agence ; pas encore de note", "Size only, no score yet")),
+        brick("part", T("Analyse des décideurs", "Decision makers"), T("Faite à la main pour Alphacast, public et pro seulement ; cadre légal à demander à Serge", "Done by hand for Alphacast, public and professional info only")),
+        brick("part", T("Qualité de montage du studio", "Studio editing quality"), T("Lue sur leur YouTube", "Read from their YouTube")),
+        brick("part", T("Site et tarifs", "Site and prices"), T("Prix publics lus ; grille rentable à calculer (pour Cyriaque seul)", "Public prices read; profitable grid to compute")),
+      ]),
+      col(T("Étape 2", "Step 2"), T("Mise en place", "Set-up"), T("Préparer la preuve, pas juste un message", "Prepare proof, not just a message"), [
+        brick("bad", T("Lien avec le CRM Switech de Serge", "Link with Serge's CRM"), T("Accès à demander", "Access to request")),
+        brick("ok", T("To-do centralisée", "Centralised to-do"), T("Asana + point du matin", "Asana + morning brief"), n((d) => !!due(d)) + " " + T("actions datées", "dated actions")),
+        brick("bad", T("Page du studio", "Studio page"), T("« Préparé pour … » : demande de publier le site", "Needs a site publication")),
+        brick("todo", T("Vidéo brute montée en interne", "Raw video edited in-house"), T("Brief prêt pour Fardy et Rafi", "Brief ready for the editors")),
+        brick("todo", T("Liste des améliorations", "Improvements list"), T("Avant/après, pain points, conseils", "Before/after, pain points")),
+        brick("part", T("Vidéo Muse ou vocal IA", "Muse video or AI voice"), T("Textes FR et EN écrits ; avatar à générer par Cyriaque", "FR and EN texts written")),
+      ]),
+      col(T("Étape 3", "Step 3"), T("Envoi et relances", "Sending and follow-ups"), T("Discret, sans attaquer sur tous les fronts", "Discreet, one channel at a time"), [
+        brick("ok", T("Séquence de relance", "Follow-up sequence"), T("J1 LinkedIn + message, J+3 WhatsApp, J+6 Instagram ou e-mail, puis stop", "Day 1 LinkedIn + message, +3 WhatsApp, +6 Instagram or email, then stop")),
+        h("div", { class: "fl-brick ok" }, [h("span", { class: "fl-st", text: T("Fait", "Done") }), h("b", { text: T("Calendrier d'envoi (7 jours)", "Sending calendar (7 days)") }), h("div", { class: "fl-days" }, days)]),
+        brick("todo", T("Relance intelligente", "Smart follow-up"), T("L'agent prépare, Cyriaque publie", "The agent drafts, Cyriaque posts")),
+        brick("todo", T("Agents Instagram, LinkedIn, WhatsApp", "Instagram, LinkedIn, WhatsApp agents")),
+        brick("bad", T("Outil semi-automatique", "Semi-automatic tool"), T("À définir avec Sajid ou Serge", "To define with Sajid or Serge")),
+      ]),
+    ]),
+    alpha ? h("div", { class: "panel" }, [h("div", { class: "ph" }, [h("b", { text: "Alphacast" }), h("span", { class: "muted", text: (STAGE_LABEL[alpha.stage] || alpha.stage) + " · " + (alpha.next_action_at ? String(alpha.next_action_at).slice(0, 10) : "") })]),
+      h("div", { style: "padding:12px 14px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap" }, [
+        h("span", { class: "muted", text: T("Premier studio passé de bout en bout : fiche, contacts, douleurs, angle.", "First studio taken end to end.") }),
+        h("button", { type: "button", class: "btn", onclick: () => { S.open = alpha.id; render(); } }, [T("Ouvrir la fiche", "Open the lead")])])]) : null,
+  ]);
+}
+
+const VIEWS = { site: vSite, jour: vJour, fiches: vFiches, tunnel: vTunnel, clients: vClients, mail: () => vSoon("mail"), chiffres: vChiffres, bot: () => vSoon("bot"), tele: vTele, flow: vFlow };
+const CRM_ONLY_HIDDEN = ["mail", "bot", "tele", "flow"];   // compte « CRM seul » : pas les onglets pas encore construits ni la télé du bureau
 
 function render() {
   const tb = $("tabs"); tb.textContent = "";
