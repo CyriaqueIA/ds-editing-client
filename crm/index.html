@@ -452,7 +452,7 @@ async function addNote(d, body) {
 /* ---------- filtres ---------- */
 function filtered() {
   const q = norm(S.q.trim()), qd = digits(S.q);
-  return S.deals.filter((d) => {
+  return (q ? S.deals : pool()).filter((d) => {
     if (S.stage === "open" ? !isOpen(d) : S.stage && d.stage !== S.stage) return false;
     if (S.family && (d.company.type_structure || "studio_podcast") !== S.family) return false;
     if (S.market && d.company.market !== S.market) return false;
@@ -471,7 +471,7 @@ function select(id, label, value, opts, onchange) {
 
 /* ---------- vues ---------- */
 function vFiches() {
-  const open = S.deals.filter(isOpen);
+  const open = pool().filter(isOpen);
   const late = open.filter((d) => d.next_action_at && dayDiff(d.next_action_at) < 0).length;
   const today = open.filter((d) => d.next_action_at && dayDiff(d.next_action_at) === 0).length;
   const nodate = open.filter((d) => !d.next_action_at).length;
@@ -501,7 +501,7 @@ function vFiches() {
   }
   renderTable();
   return h("div", { style: "display:flex;flex-direction:column;gap:14px" }, [
-    h("div", { class: "vh" }, [h("h2", { text: T("Fiches", "Leads") }), h("div", { class: "rowf" }, [h("span", { class: "muted small", text: T(`${S.deals.length} sociétés · ${open.length} ouvertes`, `${S.deals.length} companies · ${open.length} open`) }), canEdit() ? h("button", { type: "button", class: "btn pri", id: "newLead", onclick: openNew }, [T("+ Nouvelle fiche", "+ New lead")]) : null])]),
+    h("div", { class: "vh" }, [h("h2", { text: T("Fiches", "Leads") }), h("div", { class: "rowf" }, [h("span", { class: "muted small", text: T(`${pool().length} sociétés · ${open.length} ouvertes`, `${pool().length} companies · ${open.length} open`) }), francoSeg(), canEdit() ? h("button", { type: "button", class: "btn pri", id: "newLead", onclick: openNew }, [T("+ Nouvelle fiche", "+ New lead")]) : null])]),
     h("div", { class: "counts" }, [count("late", late, T("relances en retard", "overdue follow-ups")), count("today", today, T("à faire aujourd'hui", "due today")), count("nodate", nodate, T("ouvertes sans date", "open, no date"))]),
     h("div", { class: "counts" }, [fam("", T("Toutes les familles", "All types")), ...FAMILIES.map(([k, l]) => fam(k, l))]),
     h("div", { class: "filters" }, [
@@ -514,7 +514,7 @@ function vFiches() {
   ]);
 }
 function vTunnel() {
-  const list = S.deals.filter((d) => !S.mine || d.owner_id === S.me.user_id);
+  const list = pool().filter((d) => !S.mine || d.owner_id === S.me.user_id);
   const cols = STAGES.slice(0, 8).map(([k, l]) => {
     const cards = list.filter((d) => d.stage === k).sort((a, b) => (a.next_action_at || "9999").localeCompare(b.next_action_at || "9999") || a.company.name.localeCompare(b.company.name));
     const limit = S.more[k] ? cards.length : 20;
@@ -528,7 +528,7 @@ function vTunnel() {
   });
   const out = (k) => list.filter((d) => d.stage === k).length;
   return h("div", { style: "display:flex;flex-direction:column;gap:14px" }, [
-    h("div", { class: "vh" }, [h("h2", { text: T("Tunnel", "Pipeline") }), h("div", { class: "seg", role: "group", "aria-label": T("Filtre", "Filter") }, [
+    h("div", { class: "vh" }, [h("h2", { text: T("Tunnel", "Pipeline") }), francoSeg(), h("div", { class: "seg", role: "group", "aria-label": T("Filtre", "Filter") }, [
       h("button", { type: "button", "aria-pressed": String(!S.mine), onclick: () => { S.mine = false; render(); } }, [T("Toutes les fiches", "All leads")]),
       h("button", { type: "button", "aria-pressed": String(S.mine), onclick: () => { S.mine = true; render(); } }, [T("Les miennes", "Mine")]),
     ])]),
@@ -807,6 +807,9 @@ function tiles(k, big) {
 // Coché par défaut en interface française ; le choix est gardé dans le navigateur.
 function francoOnly() { if (S.francoOnly === null) { const v = lsGet("crm_franco"); S.francoOnly = v === null ? LANG === "fr" : v === "1"; } return S.francoOnly; }
 function setFranco(on) { S.francoOnly = on; lsSet("crm_franco", on ? "1" : "0"); S.sel = null; S.jourMore = {}; render(); }
+// Fiches affichées dans « Ma journée », « Fiches » et « Tunnel ». Les clients et la recherche restent complets.
+const pool = () => (francoOnly() ? S.deals.filter((d) => d.company.lang === "fr") : S.deals);
+const francoSeg = () => h("div", { class: "seg", role: "group", "aria-label": T("Langue des fiches", "Lead language") }, [[true, T("Francophones", "French-speaking")], [false, T("Toutes", "All")]].map(([on, l]) => h("button", { type: "button", "aria-pressed": String(francoOnly() === on), onclick: () => setFranco(on) }, [l])));
 function queue() {
   const me = S.me, pin = (a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0);
   // Essai offert (10/12/2026) : la fiche créée par le bloc de dépôt du site est au nom du sales qui a envoyé la page, déjà en « test_en_cours » :
@@ -843,7 +846,7 @@ function vJour() {
   const sel = S.sel ? byId(S.sel) : null, late = groups[0][2].length;
   return h("div", { style: "display:flex;flex-direction:column;gap:14px" }, [
     h("div", { class: "vh" }, [h("h2", { text: T("Ma journée · ", "My day · ") + S.me.display_name }), h("span", { class: "muted small", text: weekLabel() }),
-      h("div", { class: "seg", role: "group", "aria-label": T("Langue des fiches", "Lead language") }, [[true, T("Francophones", "French-speaking")], [false, T("Toutes", "All")]].map(([on, l]) => h("button", { type: "button", "aria-pressed": String(francoOnly() === on), onclick: () => setFranco(on) }, [l])))]),
+      francoSeg()]),
     tiles(stats(S.me.user_id)),
     h("p", { class: "hint", text: T("Les six chiffres comptent ce qui est fait dans ce CRM depuis lundi. Les appels Onoff s'ajoutent tout seuls à la fiche dont le numéro correspond.", "These six numbers count what was done in this CRM since Monday. Onoff calls are added automatically to the lead whose number matches.") }),
     onoffPanel(),
