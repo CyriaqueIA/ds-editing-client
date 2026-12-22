@@ -330,7 +330,7 @@ let toastTimer = null;
 function toast(x) { const t = $("toast"); t.textContent = x; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 3800); }
 
 let sb = null;
-const S = { me: null, members: [], deals: [], contacts: new Map(), tab: "fiches", q: "", stage: "open", family: "", market: "", setter: "", quick: "", mine: false, open: null, acts: null, more: {}, busy: false, note: "", sel: null, actsFor: null, week: [], jourMore: {}, newOpen: false, nf: null, onoff: [], ce: null, uid: "", crmOnly: false };
+const S = { me: null, members: [], deals: [], contacts: new Map(), tab: "fiches", q: "", stage: "open", family: "", market: "", setter: "", quick: "", mine: false, open: null, acts: null, more: {}, busy: false, note: "", sel: null, actsFor: null, week: [], jourMore: {}, francoOnly: null, newOpen: false, nf: null, onoff: [], ce: null, uid: "", crmOnly: false };
 const canEdit = () => S.me && (S.me.role === "admin" || S.me.role === "sales");
 const isOpen = (d) => OPEN.includes(d.stage);
 const ownerName = (d) => (S.members.find((m) => m.user_id === d.owner_id)?.display_name) || cap(d.setter) || T("Non attribué", "Unassigned");
@@ -804,6 +804,9 @@ function tiles(k, big) {
     tile(T("Rendez-vous pris", "Meetings booked"), String(k.r)), tile(T("Visios faites", "Video calls done"), String(k.v)), tile(T("Tests lancés", "Tests started"), String(k.t)), tile(T("Clients gagnés", "Clients won"), String(k.g)),
   ]);
 }
+// Coché par défaut en interface française ; le choix est gardé dans le navigateur.
+function francoOnly() { if (S.francoOnly === null) { const v = lsGet("crm_franco"); S.francoOnly = v === null ? LANG === "fr" : v === "1"; } return S.francoOnly; }
+function setFranco(on) { S.francoOnly = on; lsSet("crm_franco", on ? "1" : "0"); S.sel = null; S.jourMore = {}; render(); }
 function queue() {
   const me = S.me, pin = (a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0);
   // Essai offert (10/12/2026) : la fiche créée par le bloc de dépôt du site est au nom du sales qui a envoyé la page, déjà en « test_en_cours » :
@@ -811,11 +814,13 @@ function queue() {
   const ESSAI_ACTION = /^(Essai offert|Free trial edit)/;
   const mine = S.deals.filter((d) => (PROSPECTING.includes(d.stage) && d.owner_id === me.user_id) || (me.role === "admin" && CLOSING.includes(d.stage))
     || (me.role !== "admin" && d.owner_id === me.user_id && CLOSING.includes(d.stage) && ESSAI_ACTION.test(d.next_action || "")));
+  // Filtre « Francophones » (22/12/2026) : par la langue de la société, il ne déplace aucune fiche.
+  const shown = francoOnly() ? mine.filter((d) => d.company.lang === "fr") : mine;
   const byDate = (a, b) => pin(a, b) || a.next_action_at.localeCompare(b.next_action_at) || a.company.name.localeCompare(b.company.name);
   return [
-    ["late", T("En retard", "Overdue"), mine.filter((d) => d.next_action_at && dayDiff(d.next_action_at) < 0).sort(byDate)],
-    ["today", T("Aujourd'hui", "Today"), mine.filter((d) => d.next_action_at && dayDiff(d.next_action_at) === 0).sort(byDate)],
-    ["fresh", T("Nouveaux, à contacter", "New, to contact"), mine.filter((d) => d.stage === "a_contacter" && !d.next_action_at).sort((a, b) => pin(a, b) || a.company.name.localeCompare(b.company.name))],
+    ["late", T("En retard", "Overdue"), shown.filter((d) => d.next_action_at && dayDiff(d.next_action_at) < 0).sort(byDate)],
+    ["today", T("Aujourd'hui", "Today"), shown.filter((d) => d.next_action_at && dayDiff(d.next_action_at) === 0).sort(byDate)],
+    ["fresh", T("Nouveaux, à contacter", "New, to contact"), shown.filter((d) => d.stage === "a_contacter" && !d.next_action_at).sort((a, b) => pin(a, b) || a.company.name.localeCompare(b.company.name))],
   ];
 }
 function vJour() {
@@ -837,7 +842,8 @@ function vJour() {
   });
   const sel = S.sel ? byId(S.sel) : null, late = groups[0][2].length;
   return h("div", { style: "display:flex;flex-direction:column;gap:14px" }, [
-    h("div", { class: "vh" }, [h("h2", { text: T("Ma journée · ", "My day · ") + S.me.display_name }), h("span", { class: "muted small", text: weekLabel() })]),
+    h("div", { class: "vh" }, [h("h2", { text: T("Ma journée · ", "My day · ") + S.me.display_name }), h("span", { class: "muted small", text: weekLabel() }),
+      h("div", { class: "seg", role: "group", "aria-label": T("Langue des fiches", "Lead language") }, [[true, T("Francophones", "French-speaking")], [false, T("Toutes", "All")]].map(([on, l]) => h("button", { type: "button", "aria-pressed": String(francoOnly() === on), onclick: () => setFranco(on) }, [l])))]),
     tiles(stats(S.me.user_id)),
     h("p", { class: "hint", text: T("Les six chiffres comptent ce qui est fait dans ce CRM depuis lundi. Les appels Onoff s'ajoutent tout seuls à la fiche dont le numéro correspond.", "These six numbers count what was done in this CRM since Monday. Onoff calls are added automatically to the lead whose number matches.") }),
     onoffPanel(),
