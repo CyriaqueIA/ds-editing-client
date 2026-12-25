@@ -10,12 +10,13 @@
   if (!UI[lang]) lang = "en";
   const FORM_ENDPOINT = "https://formsubmit.co/ajax/contact@ds-editing.com";
 
+  const TITLE_EN = document.title; // titre anglais écrit dans la page (SEO) : gardé en anglais
   function render() {
     const s = S[lang], u = UI[lang];
     document.documentElement.lang = lang;
-    document.title = `DS Editing — ${s.nav}`;
+    document.title = lang === "en" ? TITLE_EN : `DS Editing — ${s.nav}`;
     document.querySelectorAll("[data-s]").forEach((el) => { el.textContent = s[el.dataset.s] || ""; });
-    document.querySelectorAll("[data-ui]").forEach((el) => { const v = u[el.dataset.ui]; if (typeof v === "string") el.textContent = v; });
+    document.querySelectorAll("[data-ui]").forEach((el) => { const k = el.dataset.ui; const v = typeof u[k] === "string" ? u[k] : u.form[k]; if (typeof v === "string") el.textContent = v; });
     document.querySelectorAll("[data-ph]").forEach((el) => { el.placeholder = u.form[el.dataset.ph] || ""; });
     $("#langBtn").textContent = lang === "fr" ? "EN" : "FR";
     $("#deliver").innerHTML = s.deliver.map((d) => `<li><span>${d}</span></li>`).join("");
