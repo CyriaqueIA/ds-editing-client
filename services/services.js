@@ -1,7 +1,8 @@
 // ============================================================
 // DS Editing — Les services : menu, bande défilante et landings.
 // Un service = un objet. Textes en français et en anglais.
-// Modifier ici, puis lancer : node tools/build_landings.mjs
+// Modifier ici, puis relancer : node "~/Desktop/Projets DS Editing/google-ads/pages-seo/prerender_services.mjs" <dépôt>
+// (il écrit le texte anglais dans les 5 pages services/*.html, que Google lit ; sinon Google garde l'ancien texte)
 // ============================================================
 window.DS_SERVICES = [
   {
