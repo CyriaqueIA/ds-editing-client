@@ -12,8 +12,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
   <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;800&family=Poppins:wght@400;500;600;800&display=swap" rel="stylesheet"/>
   <!-- Page de dépôt de WTF Media Studios (30/12/2026). Cinq langues : en, es, fr, de, he (de droite à gauche). Aucun prix.
-       Quatre étapes : Introduction, Files, Brief, Send. Même RPC create_order que depot.html. L'équipe reçoit les intitulés en anglais
-       et la langue du client. Le code d'accès n'est JAMAIS écrit ici (dépôt public) : il vient du lien ou de l'écran de code.
+       Quatre étapes : Introduction, Files, Brief, Send. Sans code : la RPC wtf_media_drop ne sait que créer une commande pour ce client. L'équipe reçoit les intitulés en anglais
+       et la langue du client. Ne jamais écrire de code d'accès ici (dépôt public).
        Sur 127.0.0.1 : mode démo, rien n'est envoyé (sauf ?live=1). -->
   <style>
     :root{--bg:#0a0a0b;--card:#0f0f10;--red:#e02b20;--l:rgba(255,255,255,.1);--l2:rgba(255,255,255,.15);--l3:rgba(255,255,255,.3);--blue:#1f2937;--t9:#c5c5c5;--t7:#9f9f9f;--t6:#8a8a8b;--t5:#7b7b7c;--t4:#6c6c6d}
@@ -91,13 +91,6 @@
   <div class="langs" id="langs"></div>
 </div></main>
 
-<main class="full" id="gate" hidden><div>
-  <div class="tile"><img src="logo.webp" alt="WTF Media"/></div>
-  <p class="eye">WTF Media</p>
-  <h1 data-t="gateT"></h1><p class="sub" data-t="gateS"></p>
-  <form id="login" novalidate><input class="in" id="code" type="password" autocomplete="current-password" dir="ltr"/><button class="go" type="submit" data-t="enter"></button><p class="msg" id="gmsg" role="alert"></p></form>
-</div></main>
-
 <div id="app" hidden>
   <header><div class="hd"><div class="tile"><img src="logo.webp" alt=""/></div><div><b dir="ltr">WTF MEDIA</b><small dir="ltr">New York · Los Angeles</small></div><button type="button" id="langBtn"></button></div><div id="bar"></div></header>
   <main class="wrap">
@@ -162,14 +155,14 @@
 (() => {
 "use strict";
 const SB_URL = "https://xkanmjlpysxpohsuqvwg.supabase.co", SB_KEY = "sb_publishable_lIZtV_WtN5NcGSb0dnfaiQ_AgKYBIVa";
-const SLUG = "wtf-media-studios", K_KEY = "wtf_media_key", K_DRAFT = "wtf_media_draft2";
+const SLUG = "wtf-media-studios", K_DRAFT = "wtf_media_draft2";
 const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
 const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} }, del(k) { try { localStorage.removeItem(k); } catch {} } };
 const params = new URLSearchParams(location.search);
 const DEMO = /^(127\.0\.0\.1|localhost)$/.test(location.hostname) && params.get("live") !== "1";
 const LANGS = window.WTF_LANGS, I18N = window.WTF_I18N, EN = I18N.en;
-let lang = "en", T = EN, key = "", entry = null, terms = null, step = 0, reached = 0, busy = false;
+let lang = "en", T = EN, step = 0, reached = 0, busy = false;
 
 /* icônes (Lucide, licence ISC) */
 const IC = {
@@ -287,7 +280,6 @@ function setLang(l) {
   $$("[data-t]").forEach((e) => { e.textContent = T[e.dataset.t]; });
   $$("[data-p]").forEach((e) => { e.placeholder = T[e.dataset.p]; e.setAttribute("aria-label", T[e.dataset.p]); });
   $$("[data-a]").forEach((e) => e.setAttribute("aria-label", T[e.dataset.a]));
-  $("#code").placeholder = T.gateT; $("#code").setAttribute("aria-label", T.gateT);
   $("#termsL").href = `../../conditions.html?lang=${lang === "fr" ? "fr" : "en"}`;
   $("#langBtn").textContent = `${LANGS.find((x) => x[0] === lang)[1]} ${lang.toUpperCase()}`; $("#langBtn").setAttribute("aria-label", "Language: " + lang.toUpperCase());
   ["rushes", "briefLinks"].forEach(drawLinks); Object.keys(FILES).forEach(drawFiles); draw(); drawExamples(); drawSteps(); nextLabel(); msg("");
@@ -363,7 +355,7 @@ async function upload() {
   }
   return out;
 }
-const CODES = { offline: "offline", upload: "upload", bad_key: "key", bad_email: "email", no_project: "project", no_rushes: "rush", no_brief: "brief", rate_limit: "rate", too_many: "rate" };
+const CODES = { offline: "offline", upload: "upload", bad_email: "email", no_project: "project", no_rushes: "rush", no_brief: "brief", rate_limit: "rate", too_many: "rate" };
 async function send() {
   busy = true; $("#next").disabled = $("#back").disabled = true; msg("");
   try {
@@ -371,8 +363,7 @@ async function send() {
     if (DEMO) await new Promise((r) => setTimeout(r, 500));
     else {
       const up = await upload(); $("#next").textContent = T.sending;
-      if (terms && terms.required && !terms.ok) { await rpc("accept_terms", { p_slug: SLUG, p_key: key, p_version: terms.version }); terms.ok = true; }
-      const r = await rpc("create_order", { p_slug: SLUG, p_key: key, p_order: order(up) });
+      const r = await rpc("wtf_media_drop", { p_order: order(up) });
       if (!r || !r.token) throw Object.assign(new Error("no token"), { code: "send" });
       token = r.token;
     }
@@ -401,29 +392,12 @@ addEventListener("beforeunload", (e) => { if (busy || Object.values(FILES).some(
 const bar = () => { const m = document.documentElement.scrollHeight - innerHeight; $("#bar").style.width = Math.max(10, m > 0 ? Math.min(100, scrollY / m * 100) : 10) + "%"; };
 addEventListener("scroll", bar, { passive: true });
 
-/* entrée : langue, puis code (celui du lien, sinon celui gardé sur l'appareil, sinon l'écran de code) */
-const page = (id) => { ["lang", "gate", "app"].forEach((x) => { $("#" + x).hidden = x !== id; }); scrollTo(0, 0); };
-async function enter(k) {
-  k = String(k || "").trim(); if (k.length < 8) return "code";
-  if (!DEMO) {
-    try { const r = await rpc("client_space", { p_slug: SLUG, p_key: k }); if (!r || !r.studio) return "code"; terms = r.terms || null; }
-    catch (e) { return e.code === "offline" ? "offline" : "code"; }
-  }
-  key = k; store.set(K_KEY, k); return "";
-}
-$("#login").onsubmit = async (e) => { e.preventDefault(); const b = $("#login .go"); b.disabled = true; const r = await enter($("#code").value); b.disabled = false; if (r) $("#gmsg").textContent = T.e[r]; else { page("app"); show(step, false); } };
+/* entrée : la langue, puis le formulaire */
+const page = (id) => { ["lang", "app"].forEach((x) => { $("#" + x).hidden = x !== id; }); scrollTo(0, 0); };
 $("#langs").innerHTML = LANGS.map(([l, f, n]) => `<button type="button" data-l="${l}" lang="${l}"><span aria-hidden="true">${f}</span>${n}</button>`).join("");
-$$("#langs button").forEach((b) => { b.onclick = async () => {
-  setLang(b.dataset.l); $$("#langs button").forEach((x) => { x.disabled = true; });
-  const r = key ? "" : await entry; $$("#langs button").forEach((x) => { x.disabled = false; });
-  if (!r) { page("app"); show(step, false); } else { page("gate"); $("#gmsg").textContent = r === "none" ? "" : T.e[r]; $("#code").focus(); }
-}; });
+$$("#langs button").forEach((b) => { b.onclick = () => { setLang(b.dataset.l); page("app"); show(step, false); }; });
 $("#langBtn").onclick = () => { if (!busy) { document.documentElement.dir = "ltr"; page("lang"); } };
-{
-  const fromUrl = params.get("k"), k = fromUrl || store.get(K_KEY);
-  if (fromUrl) { params.delete("k"); const q = params.toString(); history.replaceState(null, "", location.pathname + (q ? "?" + q : "")); }   // le code ne reste pas dans la barre d'adresse
-  entry = k ? enter(k).then((r) => { if (r === "code") store.del(K_KEY); return r; }) : Promise.resolve("none");
-}
+if (params.has("k")) { params.delete("k"); const q = params.toString(); history.replaceState(null, "", location.pathname + (q ? "?" + q : "")); }   // anciens liens avec code
 setLang("en");
 })();
 </script>
