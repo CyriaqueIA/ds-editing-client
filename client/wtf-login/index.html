@@ -65,6 +65,7 @@
     .lrow .in{margin:0}.lrow:first-child{margin-top:10px}.x{flex:none;width:36px;height:36px;border-radius:8px;color:var(--t7);font-size:17px}.x:hover{color:#fff}
     .note{font-size:12px;margin:6px 0 0;color:#e9b872}.note.no,.msg{color:#ff7a70}.add{color:var(--t7);font-size:12px;padding:10px 0}.add:hover{color:#fff}
     .who{border:1px solid var(--l);border-radius:12px;margin-top:10px;overflow:hidden}.who>div{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;flex-wrap:wrap;font-size:12px;color:#b7b7b8}.who>div+div{border-top:1px solid var(--l)}.who>div:nth-child(even){background:#131314}
+    .who .own{flex-basis:100%;margin-top:2px}.who .own .in{margin:0}.who .own .hint{margin:8px 0 0}
     .who .pills{margin:0;gap:6px}.who .pills button{height:32px;padding:0 12px;border-color:var(--blue);font-weight:400;font-size:11px;color:var(--t5)}
     .exs{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px;font-size:11px;color:var(--t4);position:relative}.exs>span:first-child{margin-inline-end:4px}
     .chip{display:flex;align-items:center;gap:6px;height:32px;padding:0 10px 0 12px;border:1px solid var(--blue);border-radius:99px;background:#171717;color:var(--t9);font-size:12px}.chip:hover,.open .chip{border-color:var(--red)}
@@ -136,7 +137,7 @@
         <section data-s="3" hidden>
           <div class="top"><h2 data-t="s3"></h2></div>
           <div class="q"><p class="back2" data-t="contactQ"></p>
-            <div class="g3"><input class="in" id="name" data-in="name" data-p="nameP" dir="auto" autocomplete="name" maxlength="120"/><input class="in" id="email" type="email" data-in="email" data-p="emailP" autocomplete="email" maxlength="200"/><input class="in" id="project" data-in="project" data-p="projectP" dir="auto" maxlength="190"/></div>
+            <div class="g3"><input class="in" id="name" data-in="name" data-p="nameP" dir="auto" autocomplete="name" maxlength="120"/><input class="in" id="email" type="email" data-in="email" data-p="emailP" autocomplete="email" maxlength="200"/><input class="in" id="whatsapp" type="tel" data-in="whatsapp" data-p="whatsappP" dir="ltr" autocomplete="tel" maxlength="40"/></div>
             <label class="ck"><input type="checkbox" id="terms"/><span><span data-t="termsA"></span> <a id="termsL" target="_blank" rel="noopener" data-t="termsB"></a></span></label></div>
         </section>
 
@@ -150,7 +151,7 @@
 
 <script src="../links.js"></script>
 <script src="../previews.js"></script>
-<script src="i18n.js"></script>
+<script src="i18n.js?v=2"></script>
 <script>
 (() => {
 "use strict";
@@ -181,9 +182,10 @@ $$("[data-ic]").forEach((e) => { e.outerHTML = icon(e.dataset.ic, +e.dataset.sz 
 const PICKS = { type: ["podcast", "reel"], people: ["2", "3", "4", "5+"], reels: ["1", "3", "5", "10"], mode: ["own", "guided"], font: ["own", "team"], cta: ["yes", "no"] };
 const WHO = ["music", "broll", "sfx", "grade", "titles"];
 const whoLabel = (t, w, v) => (w === "broll" ? (v === "me" ? t.haveB : t.noB) : v === "me" ? t.me : t.team);
-const EMPTY = () => ({ type: "podcast", reels: "3", rushes: [""], briefLinks: [""], who: {} });
+const EMPTY = () => ({ type: "podcast", reels: "3", rushes: [""], briefLinks: [""], who: {}, whoLinks: {} });
 let d = EMPTY();
 try { d = Object.assign(d, JSON.parse(store.get(K_DRAFT) || "{}")); } catch {}
+if (!d.whoLinks || typeof d.whoLinks !== "object") d.whoLinks = {};
 const save = () => store.set(K_DRAFT, JSON.stringify(d));
 const s1 = (k) => String(d[k] || "").trim();
 const msg = (t) => { $("#msg").textContent = t || ""; };
@@ -246,6 +248,16 @@ function drawLinks(k) {
 }
 $$("[data-add]").forEach((b) => { b.onclick = () => { const k = b.dataset.add; if (d[k].length >= 10) return; d[k].push(""); save(); drawLinks(k); [...$("#" + k).querySelectorAll("input")].pop().focus(); }; });
 
+/* « Qui décide » : lien du client. Une page Spotify ou YouTube convient pour montrer une musique ou un style, pas pour un dossier de B-roll. */
+function whoBad(w) {
+  const v = String(d.whoLinks[w] || "").trim(); if (d.who[w] !== "me" || !v) return "";
+  if (!L) return urls(v).length ? "" : T.e.link;
+  const c = L.classifyField(v); if (c.status !== "block" || (c.reason === "page" && w !== "broll")) return "";
+  return verdict(v)[1];
+}
+function whoNote(w) { const n = $(`#who [data-wl="${w}"]`).parentNode.querySelector(".note"), b = whoBad(w); n.hidden = !b; n.textContent = b; }
+const whoLinks = (w) => (d.mode !== "own" && d.who[w] === "me" ? urls(d.whoLinks[w]) : []);
+
 /* affichage */
 function draw() {
   $$("[data-pick]").forEach((box) => {
@@ -253,8 +265,9 @@ function draw() {
     box.innerHTML = PICKS[k].map((v) => `<button type="button" data-v="${v}" aria-pressed="${d[k] === v}">${big ? `<b dir="ltr">${v}</b>` : ""}${esc(T[k][v])}</button>`).join("");
     box.querySelectorAll("button").forEach((b) => { b.onclick = () => { const v = b.dataset.v; d[k] = d[k] === v && !["type", "mode", "reels"].includes(k) ? "" : v; save(); msg(""); draw(); $(`[data-pick="${k}"] [data-v="${v}"]`).focus(); }; });
   });
-  $("#who").innerHTML = WHO.map((w) => `<div><span>${esc(T.who[w])}</span><div class="pills">${["me", "team"].map((v) => `<button type="button" data-w="${w}" data-v="${v}" aria-pressed="${d.who[w] === v}">${esc(whoLabel(T, w, v))}</button>`).join("")}</div></div>`).join("");
-  $$("#who button").forEach((b) => { b.onclick = () => { const { w, v } = b.dataset; d.who[w] = d.who[w] === v ? "" : v; save(); draw(); $(`#who [data-w="${w}"][data-v="${v}"]`).focus(); }; });
+  $("#who").innerHTML = WHO.map((w) => `<div><span>${esc(T.who[w])}</span><div class="pills">${["me", "team"].map((v) => `<button type="button" data-w="${w}" data-v="${v}" aria-pressed="${d.who[w] === v}">${esc(whoLabel(T, w, v))}</button>`).join("")}</div>${d.who[w] === "me" ? `<div class="own"><input class="in" type="url" dir="ltr" data-wl="${w}" maxlength="1000" placeholder="https://…" aria-label="${esc(T.whoL[w])}"/><p class="hint">${esc(T.whoL[w])}</p><p class="note no" hidden></p></div>` : ""}</div>`).join("");
+  $$("#who [data-wl]").forEach((inp) => { const w = inp.dataset.wl; inp.value = d.whoLinks[w] || ""; inp.oninput = () => { d.whoLinks[w] = inp.value; inp.classList.remove("bad"); msg(""); save(); whoNote(w); }; whoNote(w); });
+  $$("#who button").forEach((b) => { b.onclick = () => { const { w, v } = b.dataset; d.who[w] = d.who[w] === v ? "" : v; save(); draw(); (d.who[w] === "me" ? $(`#who [data-wl="${w}"]`) : $(`#who [data-w="${w}"][data-v="${v}"]`)).focus(); }; });
   const reel = d.type === "reel", own = d.mode === "own";
   $("#eyeT").textContent = reel ? T.eyeR : T.eyeP; $("#h1").innerHTML = reel ? T.h1R : T.h1P;
   $("#qReels").hidden = !reel; $("#qPeople").hidden = reel;
@@ -295,10 +308,11 @@ function check(s) {
     if (d.mode !== "own" && !links("rushes").length) return bad("#rushes input", T.e.rush);
   }
   if (s === 2 && d.mode === "own" && !FILES.brief.length && !links("briefLinks").length) return T.e.brief;
+  if (s === 2 && d.mode !== "own") { const w = WHO.find(whoBad); if (w) return bad(`#who [data-wl="${w}"]`, T.e.rushBad); }
   if (s === 3) {
     if (!s1("name")) return bad("#name", T.e.name);
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s1("email"))) return bad("#email", T.e.email);
-    if (!s1("project")) return bad("#project", T.e.project);
+    if (!/^\+?[\d\s().-]+$/.test(s1("whatsapp")) || !/^\d{7,15}$/.test(s1("whatsapp").replace(/\D/g, ""))) return bad("#whatsapp", T.e.whatsapp);
     if (!$("#terms").checked) return T.e.terms;
   }
   return "";
@@ -310,7 +324,7 @@ const paletteText = () => [s1("palette"), FILES.palette.length ? `Screenshot: ${
 const facts = () => [`Client language: ${{ en: "English", es: "Spanish", fr: "French", de: "German", he: "Hebrew" }[lang]}`, d.type === "podcast" && d.people ? `People on the podcast: ${d.people}` : ""].filter(Boolean);
 function briefText() {
   return [...facts(), s1("want") && `What they want to see: ${s1("want")}`, s1("avoid") && `What they don't want to see: ${s1("avoid")}`,
-    ...WHO.map((w) => d.who[w] && `${EN.who[w]}: ${w === "broll" ? (d.who[w] === "me" ? "client has B-roll" : "nothing to add") : d.who[w] === "me" ? "client decides (ask them)" : "creative team decides"}`),
+    ...WHO.map((w) => d.who[w] && `${EN.who[w]}: ${w === "broll" ? (d.who[w] === "me" ? "client has B-roll" : "nothing to add") : d.who[w] === "me" ? (whoLinks(w).length ? "client decides" : "client decides (ask them)") : "creative team decides"}${whoLinks(w).length ? " — " + whoLinks(w).join(" ") : ""}`),
     d.cta && `CTA to social media: ${d.cta === "yes" ? "yes" + (s1("ctaNets") ? " — " + s1("ctaNets") : "") : "no"}`, s1("refs") && `Inspirations: ${s1("refs")}`].filter(Boolean).join("\n");
 }
 function order(up) {
@@ -319,13 +333,14 @@ function order(up) {
     podcast: reel ? "" : "1", vsl: "", formule: reel ? "" : "Standard", reels: reel ? d.reels : "", items: {},
     page: "wtf-login", client_lang: lang, logos: logosText(), palette: paletteText(), font: d.font === "team" ? "team" : d.font === "own" ? s1("fontName") : "", cta, cta_reseaux: nets,
     autres: own ? facts().join("\n") : "",   // brief fourni : le robot réécrit `description` d'après le document
-    brief: own ? {} : { music: d.who.music === "team" ? "editor" : d.who.music === "me" ? "provided" : "", cta, cta_reseaux: nets, avoid: s1("avoid"), likes: urls(d.refs), free: s1("want"), people: d.people || "", decides: d.who },
+    brief: own ? {} : { music: d.who.music === "team" ? "editor" : d.who.music === "me" ? "provided" : "", cta, cta_reseaux: nets, avoid: s1("avoid"), likes: urls(d.refs), free: s1("want"), people: d.people || "", decides: d.who, own_links: Object.fromEntries(WHO.map((w) => [w, whoLinks(w)]).filter((x) => x[1].length)) },
   };
   if (reel) details.reels_only = true;
   if (up.brand.length) details.brand_files = up.brand;
   if (own) { details.brief_mode = "own"; details.brief_files = up.brief; details.brief_links = links("briefLinks"); }
-  return { project: s1("project"), email: s1("email"), contact: s1("name"), lang: lang === "fr" ? "fr" : "en", work_to_do: reel ? `${d.reels} standard reel${d.reels === "1" ? "" : "s"} (9:16)` : "1 podcast episode (16:9) · package Standard",
-    details, rushes_links: links("rushes"), references_links: own ? [] : urls(d.refs), logos: details.logos,
+  const day = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });   // plus de nom demandé : on nomme le projet nous-mêmes
+  return { project: `WTF Media ${reel ? "reels" : "podcast"} — ${day}`, email: s1("email"), contact: `${s1("name")} · WhatsApp ${s1("whatsapp")}`, lang: lang === "fr" ? "fr" : "en", work_to_do: reel ? `${d.reels} standard reel${d.reels === "1" ? "" : "s"} (9:16)` : "1 podcast episode (16:9) · package Standard",
+    details, rushes_links: [...new Set([...links("rushes"), ...whoLinks("broll")])], references_links: own ? [] : urls(d.refs), logos: details.logos,
     description: own ? `Brief provided: ${[...FILES.brief.map((x) => x.file.name), ...links("briefLinks")].join(", ")}` : briefText(), deadline: "", terms_accepted: $("#terms").checked, terms_text: `${T.termsA} ${T.termsB}` };
 }
 
@@ -355,7 +370,7 @@ async function upload() {
   }
   return out;
 }
-const CODES = { offline: "offline", upload: "upload", bad_email: "email", no_project: "project", no_rushes: "rush", no_brief: "brief", rate_limit: "rate", too_many: "rate" };
+const CODES = { offline: "offline", upload: "upload", bad_email: "email", no_rushes: "rush", no_brief: "brief", rate_limit: "rate", too_many: "rate" };
 async function send() {
   busy = true; $("#next").disabled = $("#back").disabled = true; msg("");
   try {
@@ -367,7 +382,7 @@ async function send() {
       if (!r || !r.token) throw Object.assign(new Error("no token"), { code: "send" });
       token = r.token;
     }
-    d = Object.assign(EMPTY(), { name: d.name, email: d.email }); save(); FILES.brief = []; FILES.logo = []; FILES.palette = [];
+    d = Object.assign(EMPTY(), { name: d.name, email: d.email, whatsapp: d.whatsapp }); save(); FILES.brief = []; FILES.logo = []; FILES.palette = [];
     $("#ref").textContent = `${T.ref} ${token}`; $("#form").hidden = true; $("#done").hidden = false; scrollTo(0, 0); $("#done").focus({ preventScroll: true });
   } catch (e) { msg(T.e[CODES[e.code] || "send"]); }
   finally { busy = false; $("#next").disabled = $("#back").disabled = false; nextLabel(); }
